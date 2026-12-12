@@ -289,6 +289,21 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                         Text(stringResource(R.string.send_advanced_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                if (advanced && escrow == null && !watchOnly && !offlineOnly) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = psbtOnly, onCheckedChange = { psbtOnly = it })
+                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                            Text(stringResource(R.string.send_psbt_only))
+                            Text(stringResource(R.string.send_psbt_only_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (psbtOnly) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Switch(checked = psbtSign, onCheckedChange = { psbtSign = it })
+                            Text(stringResource(R.string.send_psbt_sign), modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
                 Button(
                     onClick = { step = Step.Amount },
                     enabled = resolved.usable && (resolved.state != RecipientState.Legacy || legacyOk),
@@ -468,20 +483,6 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Switch(checked = psbtSign, onCheckedChange = { psbtSign = it })
                             Text(stringResource(R.string.send_psbt_sign), modifier = Modifier.padding(start = 12.dp))
-                        }
-                    } else if (escrow == null && advanced && !watchOnly) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Switch(checked = psbtOnly, onCheckedChange = { psbtOnly = it })
-                            Column(modifier = Modifier.padding(start = 12.dp)) {
-                                Text(stringResource(R.string.send_psbt_only))
-                                Text(stringResource(R.string.send_psbt_only_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        if (psbtOnly) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Switch(checked = psbtSign, onCheckedChange = { psbtSign = it })
-                                Text(stringResource(R.string.send_psbt_sign), modifier = Modifier.padding(start = 12.dp))
-                            }
                         }
                     }
                     if (escrow == null) {
