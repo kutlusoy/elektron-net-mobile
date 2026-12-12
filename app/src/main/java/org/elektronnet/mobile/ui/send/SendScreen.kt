@@ -90,6 +90,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
     var prepared by remember { mutableStateOf<PreparedSend?>(null) }
     var passphrase by remember { mutableStateOf("") }
     var failure by remember { mutableStateOf<SendFailure?>(null) }
+    var failureDetail by remember { mutableStateOf("") }
     var txid by remember { mutableStateOf<String?>(null) }
     var noteFromLink by remember { mutableStateOf<String?>(null) }
     var exportedPsbt by remember { mutableStateOf<String?>(null) }
@@ -154,7 +155,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
     }
 
     fun prepare() {
-        failure = null
+        failure = null; failureDetail = ""
         step = Step.Working
         val req = request()
         scope.launch {
@@ -162,14 +163,18 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                 runCatching { NodeHost.sendEngine(walletName)?.prepare(req) ?: throw SendException(SendFailure.NodeNotReady) }
             }
             result.onSuccess { prepared = it; step = Step.Review }
-            result.onFailure { failure = (it as? SendException)?.failure ?: SendFailure.Unknown; step = Step.Fee }
+            result.onFailure {
+                failure = (it as? SendException)?.failure ?: SendFailure.Unknown
+                failureDetail = it.message.orEmpty()
+                step = Step.Fee
+            }
         }
     }
 
     fun send() {
         val ready = prepared ?: return
         val pass = passphrase
-        failure = null
+        failure = null; failureDetail = ""
         step = Step.Working
         scope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -193,6 +198,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
             result.onFailure {
                 val f = (it as? SendException)?.failure ?: SendFailure.Unknown
                 failure = f
+                failureDetail = it.message.orEmpty()
                 step = if (f == SendFailure.WrongPassphrase) Step.Confirm else Step.Review
             }
         }
@@ -242,7 +248,11 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
             Text(if (escrow != null) escrow.name else stringResource(R.string.send_title), style = MaterialTheme.typography.titleLarge)
         }
         if (escrow != null && step != Step.Done) Hint(stringResource(R.string.escrow_send_from))
-        failure?.let { Text(stringResource(failureText(it)), color = MaterialTheme.colorScheme.error) }
+        failure?.let {
+            Text(stringResource(failureText(it)), color = MaterialTheme.colorScheme.error)
+            // the reason the node gave, for a failure the app has no words for
+            if (it == SendFailure.Unknown && failureDetail.isNotBlank()) Text(failureDetail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         when (step) {
             Step.Recipient -> {
                 Text(stringResource(R.string.send_recipient_title), style = MaterialTheme.typography.headlineSmall)
