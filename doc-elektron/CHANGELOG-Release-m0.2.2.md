@@ -42,5 +42,5 @@ This file lists the features this release added. Corrections are not listed.
 
 ## Prepare a payment without a network
 
-- While the node runs without a network (no connection, paused or switched to offline), Send is no longer blocked. The payment is created as a payment file (PSBT) and signed with the wallet if wanted, because it cannot be sent yet. The file can be saved or shown as a QR code, and sent later from the PSBT tool when the node has a network, or from another device.
+- While the node runs without a network (no connection, paused or switched to offline), Send is no longer blocked. The payment is created as a payment file (PSBT) and signed with the wallet if wanted, because it cannot be sent yet. The result screen shows the file as text and as a QR code (also animated), with Copy and Share, and lists recipient, amount, fee and total of the prepared payment next to it. The file can be saved, and sent later from the PSBT tool when the node has a network, or from another device.
 - The screen says that the coins shown are the state of the last synchronization and may have been spent elsewhere since. Fee suggestions fall back to the lowest fee the node accepts when no estimate is available, and a custom fee rate stays possible under "Advanced payment".

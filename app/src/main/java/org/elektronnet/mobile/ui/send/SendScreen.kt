@@ -557,6 +557,13 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                     } else {
                         Text(stringResource(R.string.send_psbt_ready_title), style = MaterialTheme.typography.headlineSmall)
                         Text(stringResource(if (psbtSign) R.string.send_psbt_ready_signed else R.string.send_psbt_ready_unsigned))
+                        // the data of the prepared payment next to the file, so it can be noted down for later
+                        prepared?.review?.let { review ->
+                            ReviewLine(stringResource(R.string.send_review_to)) { Text(review.address, fontFamily = ElektronMono, style = MaterialTheme.typography.bodySmall) }
+                            ReviewLine(stringResource(R.string.send_review_amount)) { Text(elek(review.amountLep)) }
+                            ReviewLine(stringResource(R.string.tx_fee)) { Text(elek(review.feeLep) + "  (" + stringResource(R.string.send_fee_rate, review.feeRate.toPlainString()) + ")") }
+                            ReviewLine(stringResource(R.string.send_review_total)) { Text(elek(review.totalLep)) }
+                        }
                     }
                     Text(psbt, fontFamily = ElektronMono, style = MaterialTheme.typography.bodySmall, maxLines = 8)
                     org.elektronnet.mobile.ui.tools.PsbtQr(psbt)
