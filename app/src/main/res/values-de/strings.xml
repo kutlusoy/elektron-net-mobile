@@ -37,6 +37,7 @@
     <string name="note_problem_unknown">Deine Node wurde unerwartet beendet.</string>
     <string name="note_problem_chainstate">Die Chain-Daten deiner Node lassen sich nicht selbst wiederherstellen. Nutze Chain-Daten zurücksetzen im Tab Node.</string>
     <string name="send_needs_sync">Zum Senden muss die Node synchron sein. Öffne den Tab Node, um den Fortschritt zu sehen.</string>
+    <string name="send_offline_note">Kein Netz. Du kannst trotzdem eine Zahlung vorbereiten: Sie wird als Zahlungsdatei (PSBT) erstellt, auf Wunsch mit dieser Wallet signiert und später gesendet. Die gezeigten Coins sind der Stand der letzten Synchronisation und können seitdem woanders ausgegeben worden sein.</string>
     <string name="history_empty">Noch keine Zahlungen. Tippe auf Empfangen, um deine erste Adresse zu erhalten.</string>
     <string name="history_limit">Zahlungen, die älter als etwa 137 Tage sind, werden im Netzwerk nicht gespeichert.</string>
     <string name="node_title_up_to_date">Deine Node ist synchron.</string>
