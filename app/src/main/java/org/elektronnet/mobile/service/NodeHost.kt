@@ -37,6 +37,7 @@ import org.elektronnet.mobile.wallet.asWalletRpc
 
 object NodeHost {
     private const val SCAN_TIMEOUT_MS = 900_000
+    private const val REBROADCAST_INTERVAL_MS = 600_000L
     private const val REMOVE_TIMEOUT_MS = 130_000
 
     @Volatile
@@ -304,6 +305,9 @@ object NodeHost {
     @Volatile
     private var maintenanceRunning = false
 
+    @Volatile
+    private var lastRebroadcast = 0L
+
     private val pendingCoinRefresh = java.util.Collections.synchronizedSet(linkedSetOf<String>())
 
     var restoreNotice: String? by mutableStateOf(null)
@@ -314,7 +318,8 @@ object NodeHost {
         val synced = snapshot.headline is org.elektronnet.mobile.runtime.Headline.Synchronized
         val reconcileNeeded = reconciledFor != supervisor.startedAt
         val refreshNeeded = synced && pendingCoinRefresh.isNotEmpty()
-        if (!reconcileNeeded && !refreshNeeded) return
+        val rebroadcastNeeded = synced && System.currentTimeMillis() - lastRebroadcast > REBROADCAST_INTERVAL_MS && registry?.wallets().orEmpty().isNotEmpty()
+        if (!reconcileNeeded && !refreshNeeded && !rebroadcastNeeded) return
         maintenanceRunning = true
         Thread {
             try {
@@ -339,6 +344,11 @@ object NodeHost {
                         if (name in removing) return@forEach
                         if (!skip) refresh.refresh(name)
                         pendingCoinRefresh.remove(name)
+                    }
+                    if (rebroadcastNeeded) {
+                        lastRebroadcast = System.currentTimeMillis()
+                        val again = org.elektronnet.mobile.wallet.Rebroadcast(rpc)
+                        registry?.wallets().orEmpty().filter { it.name !in removing }.forEach { again.run(it.name) }
                     }
                 }
             } finally {
