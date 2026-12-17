@@ -74,5 +74,13 @@ class PqWalletIntegrationTest {
 
         val seed = wallet.exportSeed(pass)
         assertEquals(64, seed.length)
+
+        // the same recovery phrase in a new wallet finds the PQ coins again, without a separate PQ backup
+        val before = wallet.balance().totalLep
+        WalletBootstrap(rpc, Bip39(loadWordlist()), testnet = true, legacy = true, removeWalletFiles = {}, walletName = "restored").create(phrase, pass)
+        val restored = PqWallet(rpc, check, "restored")
+        restored.restoreFromWalletKey(pass)
+        assertEquals(seed, restored.exportSeed(pass))
+        assertEquals(before, restored.balance().totalLep)
     }
 }
