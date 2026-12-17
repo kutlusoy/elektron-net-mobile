@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">PQ पता पहचाना गया: %1$s</string>
     <string name="balance_normal">सामान्य: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">वॉलेट कुंजी से PQ कॉइन खोजें</string>
-    <string name="pq_restore_wallet_hint">वॉलेट को शब्दों या कुंजी से बहाल करने के बाद यह आपके PQ कॉइन फिर से खोजता है। रीस्कैन चलाता है।</string>
+    <string name="pq_restore_wallet">रिकवरी शब्दों से PQ कॉइन खोजें</string>
+    <string name="pq_restore_wallet_hint">वॉलेट को उसके रिकवरी शब्दों से बहाल करने के बाद, यह आपके PQ कॉइन फिर से खोजता है। रिकवरी शब्दों के बिना वॉलेट को PQ सीड चाहिए। रीस्कैन चलाता है।</string>
 </resources>

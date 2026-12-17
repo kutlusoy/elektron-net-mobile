@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">PQ адрес распознан: %1$s</string>
     <string name="balance_normal">Обычный: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">Найти PQ-монеты по ключу кошелька</string>
-    <string name="pq_restore_wallet_hint">После восстановления кошелька из слов или ключа это снова находит ваши PQ-монеты. Запускает пересканирование.</string>
+    <string name="pq_restore_wallet">Найти PQ-монеты по словам восстановления</string>
+    <string name="pq_restore_wallet_hint">После восстановления кошелька по словам восстановления это снова находит ваши PQ-монеты. Кошельку без слов восстановления нужен PQ-сид. Запускает повторное сканирование.</string>
 </resources>

@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">PQ 주소 인식됨: %1$s</string>
     <string name="balance_normal">일반: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">지갑 키로 PQ 코인 찾기</string>
-    <string name="pq_restore_wallet_hint">지갑을 단어나 키로 복원한 뒤 PQ 코인을 다시 찾습니다. 재스캔을 실행합니다.</string>
+    <string name="pq_restore_wallet">복구 단어로 PQ 코인 찾기</string>
+    <string name="pq_restore_wallet_hint">지갑을 복구 단어로 복원한 후 PQ 코인을 다시 찾습니다. 복구 단어가 없는 지갑에는 PQ 시드가 필요합니다. 다시 스캔합니다.</string>
 </resources>

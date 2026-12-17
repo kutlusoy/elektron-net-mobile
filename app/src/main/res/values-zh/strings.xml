@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">已识别PQ地址: %1$s</string>
     <string name="balance_normal">普通: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">从钱包密钥查找 PQ 币</string>
-    <string name="pq_restore_wallet_hint">从助记词或密钥恢复钱包后，此操作可重新找到您的 PQ 币。将执行重新扫描。</string>
+    <string name="pq_restore_wallet">从恢复词查找 PQ 币</string>
+    <string name="pq_restore_wallet_hint">使用恢复词恢复钱包后，此操作可重新找到您的 PQ 币。没有恢复词的钱包需要 PQ 种子。将执行重新扫描。</string>
 </resources>

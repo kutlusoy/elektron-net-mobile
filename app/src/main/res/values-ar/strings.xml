@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">تم التعرف على عنوان PQ: %1$s</string>
     <string name="balance_normal">عادي: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">البحث عن عملات PQ من مفتاح المحفظة</string>
-    <string name="pq_restore_wallet_hint">بعد استعادة المحفظة من كلماتها أو مفتاحها، يعثر هذا على عملات PQ مجدداً. يبدأ إعادة فحص.</string>
+    <string name="pq_restore_wallet">العثور على عملات PQ من كلمات الاسترداد</string>
+    <string name="pq_restore_wallet_hint">بعد استعادة المحفظة من كلمات الاسترداد، يعثر هذا على عملات PQ الخاصة بك من جديد. المحفظة بدون كلمات استرداد تحتاج إلى بذرة PQ. يبدأ إعادة مسح.</string>
 </resources>

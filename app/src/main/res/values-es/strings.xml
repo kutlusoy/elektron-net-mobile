@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">Dirección PQ reconocida: %1$s</string>
     <string name="balance_normal">Normal: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">Buscar monedas PQ desde la clave de la cartera</string>
-    <string name="pq_restore_wallet_hint">Tras restaurar la cartera desde sus palabras o clave, esto vuelve a encontrar tus monedas PQ. Ejecuta un reescaneo.</string>
+    <string name="pq_restore_wallet">Encontrar monedas PQ con las palabras de recuperación</string>
+    <string name="pq_restore_wallet_hint">Tras restaurar la cartera con sus palabras de recuperación, esto vuelve a encontrar tus monedas PQ. Una cartera sin palabras de recuperación necesita la semilla PQ. Inicia un reescaneo.</string>
 </resources>

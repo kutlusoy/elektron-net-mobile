@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">Đã nhận diện địa chỉ PQ: %1$s</string>
     <string name="balance_normal">Thường: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">Tìm xu PQ từ khóa ví</string>
-    <string name="pq_restore_wallet_hint">Sau khi khôi phục ví từ các từ hoặc khóa, thao tác này tìm lại xu PQ của bạn. Chạy quét lại.</string>
+    <string name="pq_restore_wallet">Tìm xu PQ từ các từ khôi phục</string>
+    <string name="pq_restore_wallet_hint">Sau khi khôi phục ví từ các từ khôi phục, mục này tìm lại xu PQ của bạn. Ví không có từ khôi phục cần seed PQ. Chạy quét lại.</string>
 </resources>

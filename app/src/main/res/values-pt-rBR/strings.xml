@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">Endereço PQ reconhecido: %1$s</string>
     <string name="balance_normal">Normal: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">Encontrar moedas PQ pela chave da carteira</string>
-    <string name="pq_restore_wallet_hint">Depois de restaurar a carteira por palavras ou chave, isso encontra suas moedas PQ novamente. Executa uma nova varredura.</string>
+    <string name="pq_restore_wallet">Encontrar moedas PQ pelas palavras de recuperação</string>
+    <string name="pq_restore_wallet_hint">Depois de restaurar a carteira pelas palavras de recuperação, isto encontra suas moedas PQ novamente. Uma carteira sem palavras de recuperação precisa da semente PQ. Executa uma nova varredura.</string>
 </resources>

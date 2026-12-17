@@ -996,6 +996,6 @@
     <string name="send_recipient_pq">Indirizzo PQ riconosciuto: %1$s</string>
     <string name="balance_normal">Normale: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">Trova le monete PQ dalla chiave del portafoglio</string>
-    <string name="pq_restore_wallet_hint">Dopo il ripristino del portafoglio da parole o chiave, ritrova le tue monete PQ. Avvia una nuova scansione.</string>
+    <string name="pq_restore_wallet">Trova le monete PQ dalle parole di recupero</string>
+    <string name="pq_restore_wallet_hint">Dopo il ripristino del portafoglio dalle sue parole di recupero, questo ritrova le tue monete PQ. Un portafoglio senza parole di recupero richiede il seed PQ. Avvia una nuova scansione.</string>
 </resources>
