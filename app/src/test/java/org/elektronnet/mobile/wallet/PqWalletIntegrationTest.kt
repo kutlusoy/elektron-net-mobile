@@ -45,6 +45,7 @@ class PqWalletIntegrationTest {
         rpc.call("createwallet", linkedMapOf("wallet_name" to "miner"), null)
         val miner = rpc.call("getnewaddress", emptyList<Any?>(), "miner").toString()
         rpc.call("generatetoaddress", listOf(125, miner), "miner")
+        rpc.call("syncwithvalidationinterfacequeue", emptyList<Any?>(), null)
         val wallet = PqWallet(rpc, check, WalletBootstrap.DEFAULT_WALLET)
 
         val address = wallet.newAddress(pass)
@@ -53,6 +54,7 @@ class PqWalletIntegrationTest {
 
         rpc.call("sendtoaddress", linkedMapOf("address" to address, "amount" to 4.0, "fee_rate" to 10), "miner")
         rpc.call("generatetoaddress", listOf(1, miner), "miner")
+        rpc.call("syncwithvalidationinterfacequeue", emptyList<Any?>(), null)
         val funded = wallet.balance()
         assertEquals(400_000_000L, funded.totalLep)
         assertEquals(false, funded.standby)
@@ -60,6 +62,7 @@ class PqWalletIntegrationTest {
         val primary = wallet.send(address = miner, amountLep = 100_000_000L, feeRate = BigDecimal("5"), subtractFee = false, passphrase = pass)
         assertEquals("ML-DSA-44", primary.suite)
         rpc.call("generatetoaddress", listOf(1, miner), "miner")
+        rpc.call("syncwithvalidationinterfacequeue", emptyList<Any?>(), null)
         assertTrue(wallet.balance().totalLep in 299_000_000L..300_000_000L)
 
         // the normal balance still works and ignores the PQ coins
@@ -67,10 +70,13 @@ class PqWalletIntegrationTest {
         assertTrue(!wallet.isPqAddress(receive.newAddress()))
 
         rpc.call("generatetoaddress", listOf(140 - 127 - 1 + 1, miner), "miner")
+
+        rpc.call("syncwithvalidationinterfacequeue", emptyList<Any?>(), null)
         assertEquals(true, wallet.balance().standby)
         val standby = wallet.send(address = miner, amountLep = 50_000_000L, feeRate = null, subtractFee = false, passphrase = pass)
         assertEquals("SLH-DSA-SHA2-128s", standby.suite)
         rpc.call("generatetoaddress", listOf(1, miner), "miner")
+        rpc.call("syncwithvalidationinterfacequeue", emptyList<Any?>(), null)
 
         val seed = wallet.exportSeed(pass)
         assertEquals(64, seed.length)
