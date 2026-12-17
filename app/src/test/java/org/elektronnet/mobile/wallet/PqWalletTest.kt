@@ -58,6 +58,7 @@ class PqWalletTest {
             when (m) {
                 "sendpq" -> mapOf("txid" to "ab".repeat(32), "fee" to BigDecimal("0.00012"), "suite" to "ML-DSA-44")
                 "getwalletinfo" -> mapOf("unlocked_until" to 0)
+                "gettransaction" -> mapOf("hex" to "0200")
                 else -> null
             }
         }
@@ -67,6 +68,7 @@ class PqWalletTest {
         val names = rpc.calls.map { it.first }
         assertEquals("walletpassphrase", names.first())
         assertTrue("walletlock" in names)
+        assertTrue("sendrawtransaction" in names)
         val params = rpc.calls.first { it.first == "sendpq" }.second as List<*>
         assertEquals(pqAddress, params[0])
         assertEquals(0, BigDecimal("1.5").compareTo(params[1] as BigDecimal))

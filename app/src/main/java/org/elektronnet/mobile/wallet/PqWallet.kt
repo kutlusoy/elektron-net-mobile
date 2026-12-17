@@ -47,7 +47,9 @@ class PqWallet(
         val params = mutableListOf<Any?>(addresses.normalized(address), BigDecimal(amountLep).movePointLeft(8), feeRate, subtractFee)
         return unlocked(passphrase) {
             val r = guard { rpc.call("sendpq", params, walletName) as Map<*, *> }
-            PqSent(r["txid"].toString(), lep(r["fee"]), r["suite"].toString())
+            val txid = r["txid"].toString()
+            relay(txid)
+            PqSent(txid, lep(r["fee"]), r["suite"].toString())
         }
     }
 
@@ -58,6 +60,16 @@ class PqWallet(
         unlocked(passphrase) {
             guard { rpc.call("importpqseed", listOf(seedHex.trim()), walletName) }
             guard { rpc.call("rescanblockchain", emptyList<Any?>(), walletName) }
+        }
+    }
+
+    // a blocks-only node does not broadcast wallet transactions, so the transaction is submitted explicitly, an already known one is fine
+    private fun relay(txid: String) {
+        val hex = (runCatching { rpc.call("gettransaction", listOf(txid), walletName) as? Map<*, *> }.getOrNull())?.get("hex")?.toString() ?: return
+        try {
+            rpc.call("sendrawtransaction", listOf(hex), null)
+        } catch (e: RpcException) {
+            if (e.code != ALREADY_KNOWN) throw PqException(PqFailure.Rejected, e.message ?: "")
         }
     }
 
@@ -101,5 +113,6 @@ class PqWallet(
         const val UNLOCK_SECONDS = 120
         const val WRONG_PASSPHRASE = -14
         const val WALLET_UNLOCK_NEEDED = -13
+        const val ALREADY_KNOWN = -27
     }
 }
