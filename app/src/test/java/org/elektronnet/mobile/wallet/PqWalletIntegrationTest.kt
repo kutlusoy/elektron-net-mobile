@@ -88,5 +88,12 @@ class PqWalletIntegrationTest {
         restored.restoreFromWalletKey(pass)
         assertEquals(seed, restored.exportSeed(pass))
         assertEquals(before, restored.balance().totalLep)
+
+        // the restored wallet spends the recovered coins
+        val spend = restored.send(address = miner, amountLep = 100_000_000L, feeRate = BigDecimal("5"), subtractFee = false, passphrase = pass)
+        rpc.call("generatetoaddress", listOf(1, miner), "miner")
+        rpc.call("syncwithvalidationinterfacequeue", emptyList<Any?>(), null)
+        assertTrue(restored.balance().totalLep < before - 100_000_000L + 1)
+        assertTrue(spend.txid.isNotEmpty())
     }
 }
