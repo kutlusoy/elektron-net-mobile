@@ -153,4 +153,55 @@ class PqRestoreSweepIntegrationTest {
         val after = BigDecimal(rpc.call("getbalance", emptyList<Any?>(), "miner").toString()).movePointRight(8).toLong()
         assertTrue(after > before)
     }
+
+    @Test
+    fun seedFollowsFromTheKey() {
+        assertEquals("6946e85a3be1c22ed90d908add1684af19cce67b2db06e11c379d0528fc05896", PqSweep.seedFromKey(ByteArray(32) { 0x11 }))
+    }
+
+    // one private key leads to its classic coins and to the PQ coins of the seed that follows from it
+    @Test
+    fun sweepsAKeyWithClassicAndPqCoins() = withNode(28982, emptyList()) { rpc ->
+        rpc.call("createwallet", linkedMapOf("wallet_name" to "miner"), null)
+        val miner = rpc.call("getnewaddress", emptyList<Any?>(), "miner").toString()
+        mine(rpc, 125, miner)
+        val key = ByteArray(32) { 0x22 }
+        val wif = Base58.encodeChecked(byteArrayOf(0xef.toByte()) + key + byteArrayOf(1))
+        val checksummed = (rpc.call("getdescriptorinfo", listOf("wpkh($wif)"), null) as Map<*, *>)
+        val classic = (rpc.call("deriveaddresses", listOf(checksummed["descriptor"].toString()), null) as List<*>).first().toString()
+        val seed = PqSweep.seedFromKey(key)
+        rpc.call("createwallet", linkedMapOf("wallet_name" to "holder", "blank" to true), null)
+        val holder = PqWallet(rpc, check, "holder")
+        holder.importSeed(seed, "")
+        rpc.call("sendtoaddress", linkedMapOf("address" to classic, "amount" to 1.0, "fee_rate" to 10), "miner")
+        rpc.call("sendtoaddress", linkedMapOf("address" to holder.newAddress(""), "amount" to 2.0, "fee_rate" to 10), "miner")
+        mine(rpc, 1, miner)
+        val engine = SweepEngine(rpc, testnet = true, addresses = check)
+        val scan = engine.scan(engine.parseKeys(wif))
+        assertEquals(100_000_000L, scan.totalLep)
+        assertEquals(200_000_000L, scan.pqLep)
+
+        rpc.call("createwallet", linkedMapOf("wallet_name" to "target"), null)
+        val normal = rpc.call("getnewaddress", emptyList<Any?>(), "target").toString()
+        val plan = engine.plan(scan, normal, BigDecimal("5"))
+        val ids = engine.broadcastAll(plan)
+        assertEquals(2, ids.size)
+        mine(rpc, 1, miner)
+        val got = BigDecimal(rpc.call("getbalance", emptyList<Any?>(), "target").toString()).movePointRight(8).toLong()
+        assertTrue("got $got", got > 290_000_000L && got < 300_000_000L)
+        assertEquals(0L, holder.balance().totalLep)
+
+        // the same sweep to a PQ address of the target wallet
+        holder.newAddress("").let { rpc.call("sendtoaddress", linkedMapOf("address" to classic, "amount" to 1.0, "fee_rate" to 10), "miner") }
+        rpc.call("sendtoaddress", linkedMapOf("address" to holder.newAddress(""), "amount" to 2.0, "fee_rate" to 10), "miner")
+        mine(rpc, 1, miner)
+        val targetPq = PqWallet(rpc, check, "target")
+        val pqDest = targetPq.newAddress("")
+        val scan2 = engine.scan(engine.parseKeys(wif))
+        val plan2 = engine.plan(scan2, pqDest, BigDecimal("5"))
+        assertEquals(2, engine.broadcastAll(plan2).size)
+        mine(rpc, 1, miner)
+        val pqGot = targetPq.balance().totalLep
+        assertTrue("pq got $pqGot", pqGot > 290_000_000L && pqGot < 300_000_000L)
+    }
 }

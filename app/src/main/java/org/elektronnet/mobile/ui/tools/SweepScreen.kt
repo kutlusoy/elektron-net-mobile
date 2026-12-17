@@ -1,6 +1,7 @@
 package org.elektronnet.mobile.ui.tools
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -9,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,9 +32,11 @@ import kotlinx.coroutines.withContext
 import org.elektronnet.mobile.R
 import org.elektronnet.mobile.runtime.Headline
 import org.elektronnet.mobile.service.NodeHost
+import org.elektronnet.mobile.ui.SecretField
 import org.elektronnet.mobile.ui.SecureWindow
 import org.elektronnet.mobile.ui.scan.QrScannerScreen
 import org.elektronnet.mobile.wallet.Amount
+import org.elektronnet.mobile.wallet.PqException
 import org.elektronnet.mobile.wallet.SweepEngine
 import org.elektronnet.mobile.wallet.SweepException
 import org.elektronnet.mobile.wallet.SweepFailure
@@ -50,13 +55,15 @@ fun SweepScreen(onBack: () -> Unit) {
     var scan by remember { mutableStateOf<SweepScan?>(null) }
     var plan by remember { mutableStateOf<SweepPlan?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
-    var txid by remember { mutableStateOf<String?>(null) }
+    var txid by remember { mutableStateOf<List<String>>(emptyList()) }
+    var toPq by remember { mutableStateOf(false) }
+    var passphrase by remember { mutableStateOf("") }
     val synced = NodeHost.latest?.headline is Headline.Synchronized
     var scanning by remember { mutableStateOf(false) }
     SecureWindow()
 
     fun fail(t: Throwable) {
-        error = sweepErrorText((t as? SweepException)?.failure ?: SweepFailure.Unknown)
+        error = (t as? PqException)?.let { pqFailureText(it.failure) } ?: sweepErrorText((t as? SweepException)?.failure ?: SweepFailure.Unknown)
     }
 
     if (scanning) {
@@ -83,6 +90,13 @@ fun SweepScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Hint(stringResource(R.string.sweep_collision))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Switch(checked = toPq, onCheckedChange = { toPq = it })
+                    Column {
+                        Text(stringResource(R.string.sweep_to_pq))
+                        Text(stringResource(R.string.sweep_to_pq_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = { keysText = pasteText(context) }) { Text(stringResource(R.string.send_paste)) }
                     OutlinedButton(onClick = { scanning = true }) { Text(stringResource(R.string.scan_button)) }
@@ -115,18 +129,36 @@ fun SweepScreen(onBack: () -> Unit) {
             Phase.Found -> {
                 val s = scan
                 if (s != null) {
-                    Text(stringResource(R.string.sweep_found, Amount.display(s.totalLep), Amount.unitSymbol(), s.utxos.size), style = MaterialTheme.typography.titleMedium)
+                    if (s.utxos.isNotEmpty()) Text(stringResource(R.string.sweep_found, Amount.display(s.totalLep), Amount.unitSymbol(), s.utxos.size), style = MaterialTheme.typography.titleMedium)
+                    if (s.pq.isNotEmpty()) Text(stringResource(R.string.sweep_found_pq, Amount.display(s.pqLep), Amount.unitSymbol()), style = MaterialTheme.typography.titleMedium)
+                    if (toPq) {
+                        SecretField(
+                            value = passphrase,
+                            onValueChange = { passphrase = it; error = null },
+                            label = { Text(stringResource(R.string.fr_pass_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     Button(
                         modifier = Modifier.fillMaxWidth(),
+                        enabled = !toPq || passphrase.isNotEmpty(),
                         onClick = {
                             error = null
                             phase = Phase.Working
+                            val pass = passphrase
+                            passphrase = ""
                             scope.launch {
                                 val result = withContext(Dispatchers.IO) {
                                     runCatching {
                                         val engine = NodeHost.sweepEngine() ?: throw SweepException(SweepFailure.NodeNotReady)
                                         val fees = NodeHost.sendEngine()?.feeOptions() ?: throw SweepException(SweepFailure.NodeNotReady)
-                                        val destination = NodeHost.receiveWallet()?.newAddress() ?: throw SweepException(SweepFailure.NodeNotReady)
+                                        val destination = if (toPq) {
+                                            (NodeHost.pqWallet() ?: throw SweepException(SweepFailure.NodeNotReady)).newAddress(pass)
+                                        } else {
+                                            NodeHost.receiveWallet()?.newAddress() ?: throw SweepException(SweepFailure.NodeNotReady)
+                                        }
                                         engine.plan(s, destination, fees[1].lepPerVb)
                                     }
                                 }
@@ -141,8 +173,8 @@ fun SweepScreen(onBack: () -> Unit) {
                 val p = plan
                 if (p != null) {
                     Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.sweep_to_wallet), fontFamily = ElektronMono)
-                    Text(stringResource(R.string.send_review_amount) + ": " + Amount.display(p.amountLep) + " " + Amount.unitSymbol())
+                    Text(stringResource(if (toPq) R.string.sweep_to_wallet_pq else R.string.sweep_to_wallet), fontFamily = ElektronMono)
+                    Text(stringResource(R.string.send_review_amount) + ": " + Amount.display(p.amountLep + p.scan.pqLep) + " " + Amount.unitSymbol())
                     Text(stringResource(R.string.tx_fee) + ": " + Amount.display(p.feeLep) + " " + Amount.unitSymbol() + "  (" + stringResource(R.string.send_fee_rate, p.feeRate.toPlainString()) + ")")
                     Button(
                         modifier = Modifier.fillMaxWidth(),
@@ -151,7 +183,7 @@ fun SweepScreen(onBack: () -> Unit) {
                             phase = Phase.Working
                             scope.launch {
                                 val result = withContext(Dispatchers.IO) {
-                                    runCatching { (NodeHost.sweepEngine() ?: throw SweepException(SweepFailure.NodeNotReady)).broadcast(p) }
+                                    runCatching { (NodeHost.sweepEngine() ?: throw SweepException(SweepFailure.NodeNotReady)).broadcastAll(p) }
                                 }
                                 keysText = ""
                                 result.onSuccess { txid = it; phase = Phase.Done }
@@ -167,7 +199,7 @@ fun SweepScreen(onBack: () -> Unit) {
             }
             Phase.Done -> {
                 Text(stringResource(R.string.sweep_done), style = MaterialTheme.typography.titleMedium)
-                txid?.let { Text(it, fontFamily = ElektronMono) }
+                txid.forEach { Text(it, fontFamily = ElektronMono) }
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_done_close)) }
             }
         }

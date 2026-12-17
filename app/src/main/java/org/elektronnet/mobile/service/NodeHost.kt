@@ -485,8 +485,17 @@ object NodeHost {
         }
     }
 
-    fun sweepEngine(): SweepEngine? =
-        runningSupervisor()?.let { SweepEngine(it.rpc.asWalletRpc(timeoutMs = SCAN_TIMEOUT_MS), ChainConfig.isTestnet, addressCheck) }
+    fun sweepEngine(): SweepEngine? {
+        val supervisor = runningSupervisor() ?: return null
+        val root = datadir ?: return null
+        val chain = Chain.fromBuildName(ChainConfig.chain)
+        return SweepEngine(
+            supervisor.rpc.asWalletRpc(timeoutMs = SCAN_TIMEOUT_MS),
+            ChainConfig.isTestnet,
+            addressCheck,
+            removeWalletFiles = { name -> org.elektronnet.mobile.wallet.deleteWalletEverywhere(root, chain.subdir, name) },
+        )
+    }
 
     fun pqWallet(): org.elektronnet.mobile.wallet.PqWallet? = runningSupervisor()?.let { org.elektronnet.mobile.wallet.PqWallet(it.rpc.asWalletRpc(timeoutMs = 300_000), addressCheck, activeWallet) }
 
