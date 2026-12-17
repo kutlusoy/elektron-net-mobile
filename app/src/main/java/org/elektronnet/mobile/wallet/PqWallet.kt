@@ -119,7 +119,7 @@ class PqWallet(
         e.inWarmup -> PqFailure.NodeNotReady
         e.message?.contains("not active yet") == true -> PqFailure.NotActive
         e.message?.contains("Insufficient PQ funds") == true -> PqFailure.InsufficientFunds
-        e.message?.contains("no PQ seed") == true || e.message?.contains("no master key") == true -> PqFailure.NoSeed
+        e.message?.contains("no PQ seed") == true || e.message?.contains("no master key") == true || e.message?.contains("more than one master key") == true -> PqFailure.NoSeed
         e.code == WALLET_UNLOCK_NEEDED -> PqFailure.WrongPassphrase
         else -> PqFailure.Rejected
     }
