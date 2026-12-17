@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Output pasca-kuantum belum aktif di jaringan ini.</string>
     <string name="pq_err_funds">Dana PQ tidak cukup. Hanya koin yang diterima di alamat PQ yang dapat dikirim di sini.</string>
     <string name="pq_err_seed">Dompet ini tidak memiliki seed PQ yang valid.</string>
+    <string name="pq_seed_import_action">Pulihkan</string>
     <string name="pq_sent">Terkirim: %1$s</string>
 </resources>

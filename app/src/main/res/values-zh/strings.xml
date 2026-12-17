@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">此网络尚未激活后量子输出。</string>
     <string name="pq_err_funds">PQ 余额不足。这里只能发送收到 PQ 地址的币。</string>
     <string name="pq_err_seed">此钱包没有有效的 PQ 种子。</string>
+    <string name="pq_seed_import_action">恢复</string>
     <string name="pq_sent">已发送：%1$s</string>
 </resources>

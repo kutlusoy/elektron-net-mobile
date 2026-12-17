@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Đầu ra hậu lượng tử chưa được kích hoạt trên mạng này.</string>
     <string name="pq_err_funds">Không đủ số dư PQ. Chỉ gửi được coin nhận trên địa chỉ PQ.</string>
     <string name="pq_err_seed">Ví này không có seed PQ hợp lệ.</string>
+    <string name="pq_seed_import_action">Khôi phục</string>
     <string name="pq_sent">Đã gửi: %1$s</string>
 </resources>

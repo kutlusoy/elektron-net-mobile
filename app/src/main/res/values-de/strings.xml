@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Post-Quanten-Outputs sind in diesem Netzwerk noch nicht aktiv.</string>
     <string name="pq_err_funds">Nicht genug PQ-Guthaben. Hier können nur Coins gesendet werden, die auf PQ-Adressen eingegangen sind.</string>
     <string name="pq_err_seed">Diese Wallet hat keinen gültigen PQ-Seed.</string>
+    <string name="pq_seed_import_action">Wiederherstellen</string>
     <string name="pq_sent">Gesendet: %1$s</string>
 </resources>

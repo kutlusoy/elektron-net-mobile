@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Постквантовые выходы в этой сети ещё не активны.</string>
     <string name="pq_err_funds">Недостаточно PQ-средств. Отправить можно только монеты, полученные на PQ-адреса.</string>
     <string name="pq_err_seed">В этом кошельке нет действительного PQ-seed.</string>
+    <string name="pq_seed_import_action">Восстановить</string>
     <string name="pq_sent">Отправлено: %1$s</string>
 </resources>

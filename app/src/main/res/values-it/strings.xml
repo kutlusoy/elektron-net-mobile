@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Gli output post-quantistici non sono ancora attivi su questa rete.</string>
     <string name="pq_err_funds">Fondi PQ insufficienti. Si possono inviare solo monete ricevute su indirizzi PQ.</string>
     <string name="pq_err_seed">Questo portafoglio non ha un seed PQ valido.</string>
+    <string name="pq_seed_import_action">Ripristina</string>
     <string name="pq_sent">Inviato: %1$s</string>
 </resources>

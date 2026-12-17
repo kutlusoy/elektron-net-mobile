@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">पोस्ट-क्वांटम आउटपुट इस नेटवर्क पर अभी सक्रिय नहीं हैं।</string>
     <string name="pq_err_funds">पर्याप्त PQ राशि नहीं है। यहाँ केवल PQ पतों पर मिले सिक्के भेजे जा सकते हैं।</string>
     <string name="pq_err_seed">इस वॉलेट में मान्य PQ सीड नहीं है।</string>
+    <string name="pq_seed_import_action">पुनर्स्थापित करें</string>
     <string name="pq_sent">भेजा गया: %1$s</string>
 </resources>

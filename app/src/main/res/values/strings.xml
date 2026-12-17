@@ -993,5 +993,6 @@
     <string name="pq_err_not_active">Post-quantum outputs are not active on this network yet.</string>
     <string name="pq_err_funds">Not enough PQ funds. Only coins received on PQ addresses can be sent here.</string>
     <string name="pq_err_seed">This wallet has no valid PQ seed.</string>
+    <string name="pq_seed_import_action">Restore</string>
     <string name="pq_sent">Sent: %1$s</string>
 </resources>

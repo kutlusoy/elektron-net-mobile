@@ -35,104 +35,126 @@ import org.elektronnet.mobile.wallet.PqBalance
 import org.elektronnet.mobile.wallet.PqException
 import org.elektronnet.mobile.wallet.PqFailure
 
+// state of the PQ page, kept apart from the node calls so the page can be previewed and tested
+class PqFormState {
+    var balance by mutableStateOf<PqBalance?>(null)
+    var address by mutableStateOf("")
+    var recipient by mutableStateOf("")
+    var amount by mutableStateOf("")
+    var feeRate by mutableStateOf("")
+    var passphrase by mutableStateOf("")
+    var seed by mutableStateOf("")
+    var seedInput by mutableStateOf("")
+    var error by mutableStateOf<Int?>(null)
+    var done by mutableStateOf<String?>(null)
+    var busy by mutableStateOf(false)
+}
+
+class PqActions(
+    val onNewAddress: () -> Unit,
+    val onSend: (Long, BigDecimal?) -> Unit,
+    val onShowSeed: () -> Unit,
+    val onImportSeed: () -> Unit,
+)
+
 @Composable
 fun PqScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var balance by remember { mutableStateOf<PqBalance?>(null) }
-    var address by remember { mutableStateOf("") }
-    var recipient by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var feeRate by remember { mutableStateOf("") }
-    var passphrase by remember { mutableStateOf("") }
-    var seed by remember { mutableStateOf("") }
-    var seedInput by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<Int?>(null) }
-    var done by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    val form = remember { PqFormState() }
     var refresh by remember { mutableStateOf(0) }
     SecureWindow()
 
     LaunchedEffect(refresh) {
-        balance = withContext(Dispatchers.IO) { runCatching { NodeHost.pqWallet()?.balance() }.getOrNull() }
+        form.balance = withContext(Dispatchers.IO) { runCatching { NodeHost.pqWallet()?.balance() }.getOrNull() }
     }
 
     // runs a wallet call with the passphrase, which is cleared in the field as soon as the call starts
     fun run(action: (org.elektronnet.mobile.wallet.PqWallet, String) -> Unit) {
-        busy = true
-        error = null
-        done = null
-        val pass = passphrase
-        passphrase = ""
+        form.busy = true
+        form.error = null
+        form.done = null
+        val pass = form.passphrase
+        form.passphrase = ""
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching { action(NodeHost.pqWallet() ?: throw PqException(PqFailure.NodeNotReady), pass) }
             }
-            busy = false
-            result.onFailure { error = pqErrorText((it as? PqException)?.failure ?: PqFailure.Unknown) }
+            form.busy = false
+            result.onFailure { form.error = pqErrorText((it as? PqException)?.failure ?: PqFailure.Unknown) }
             refresh++
         }
     }
 
+    PqContent(
+        form,
+        PqActions(
+            onNewAddress = { run { wallet, pass -> form.address = wallet.newAddress(pass) } },
+            onSend = { lep, rate -> run { wallet, pass -> form.done = wallet.send(form.recipient, lep, rate, false, pass).txid } },
+            onShowSeed = { run { wallet, pass -> form.seed = wallet.exportSeed(pass) } },
+            onImportSeed = {
+                val value = form.seedInput
+                form.seedInput = ""
+                run { wallet, pass -> wallet.importSeed(value, pass) }
+            },
+        ),
+        onBack,
+    )
+}
+
+@Composable
+fun PqContent(form: PqFormState, actions: PqActions, onBack: () -> Unit) {
+    val context = LocalContext.current
     ToolPage(stringResource(R.string.pq_title), onBack) {
         Hint(stringResource(R.string.pq_intro))
-        balance?.let { Text(stringResource(R.string.pq_balance, Amount.display(it.totalLep), Amount.unitSymbol()), style = MaterialTheme.typography.titleMedium) }
+        form.balance?.let { Text(stringResource(R.string.pq_balance, Amount.display(it.totalLep), Amount.unitSymbol()), style = MaterialTheme.typography.titleMedium) }
         SecretField(
-            value = passphrase,
-            onValueChange = { passphrase = it },
+            value = form.passphrase,
+            onValueChange = { form.passphrase = it },
             label = { Text(stringResource(R.string.fr_pass_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
-            run { wallet, pass -> address = wallet.newAddress(pass) }
-        }) { Text(stringResource(R.string.pq_new_address)) }
-        if (address.isNotEmpty()) {
-            Text(address, fontFamily = FontFamily.Monospace)
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !form.busy, onClick = actions.onNewAddress) { Text(stringResource(R.string.pq_new_address)) }
+        if (form.address.isNotEmpty()) {
+            Text(form.address, fontFamily = FontFamily.Monospace)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { copyText(context, "address", address) }) { Text(stringResource(R.string.action_copy)) }
-                Button(onClick = { shareText(context, address) }) { Text(stringResource(R.string.action_share)) }
+                OutlinedButton(onClick = { copyText(context, "address", form.address) }) { Text(stringResource(R.string.action_copy)) }
+                Button(onClick = { shareText(context, form.address) }) { Text(stringResource(R.string.action_share)) }
             }
         }
-        OutlinedTextField(value = recipient, onValueChange = { recipient = it; error = null }, label = { Text(stringResource(R.string.tx_address)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = form.recipient, onValueChange = { form.recipient = it; form.error = null }, label = { Text(stringResource(R.string.tx_address)) }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(
-            value = amount,
-            onValueChange = { amount = it; error = null },
+            value = form.amount,
+            onValueChange = { form.amount = it; form.error = null },
             label = { Text(stringResource(R.string.send_amount_title)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
-            value = feeRate,
-            onValueChange = { feeRate = it; error = null },
+            value = form.feeRate,
+            onValueChange = { form.feeRate = it; form.error = null },
             label = { Text(stringResource(R.string.send_fee_custom_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )
-        error?.let { ErrorText(stringResource(it)) }
-        done?.let { Text(stringResource(R.string.pq_sent, it), style = MaterialTheme.typography.titleMedium) }
-        val lep = Amount.parseIn(Amount.unit, amount, allowComma = true)
+        form.error?.let { ErrorText(stringResource(it)) }
+        form.done?.let { Text(stringResource(R.string.pq_sent, it), style = MaterialTheme.typography.titleMedium) }
+        val lep = Amount.parseIn(Amount.unit, form.amount, allowComma = true)
         Button(
             modifier = Modifier.fillMaxWidth(),
-            enabled = !busy && recipient.isNotBlank() && lep != null && passphrase.isNotEmpty(),
+            enabled = !form.busy && form.recipient.isNotBlank() && lep != null && form.passphrase.isNotEmpty(),
             onClick = {
-                val rate = feeRate.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.let { runCatching { BigDecimal(it) }.getOrNull() }
-                run { wallet, pass -> done = wallet.send(recipient, lep ?: 0L, rate, false, pass).txid }
+                val rate = form.feeRate.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.let { runCatching { BigDecimal(it) }.getOrNull() }
+                actions.onSend(lep ?: 0L, rate)
             },
         ) { Text(stringResource(R.string.pq_send_action)) }
 
         Hint(stringResource(R.string.pq_seed_warn))
-        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !busy && passphrase.isNotEmpty(), onClick = {
-            run { wallet, pass -> seed = wallet.exportSeed(pass) }
-        }) { Text(stringResource(R.string.pq_seed_show)) }
-        if (seed.isNotEmpty()) Text(seed, fontFamily = FontFamily.Monospace)
-        OutlinedTextField(value = seedInput, onValueChange = { seedInput = it; error = null }, label = { Text(stringResource(R.string.pq_seed_import)) }, modifier = Modifier.fillMaxWidth())
-        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !busy && seedInput.isNotBlank() && passphrase.isNotEmpty(), onClick = {
-            val value = seedInput
-            seedInput = ""
-            run { wallet, pass -> wallet.importSeed(value, pass) }
-        }) { Text(stringResource(R.string.pq_seed_import)) }
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !form.busy && form.passphrase.isNotEmpty(), onClick = actions.onShowSeed) { Text(stringResource(R.string.pq_seed_show)) }
+        if (form.seed.isNotEmpty()) Text(form.seed, fontFamily = FontFamily.Monospace)
+        OutlinedTextField(value = form.seedInput, onValueChange = { form.seedInput = it; form.error = null }, label = { Text(stringResource(R.string.pq_seed_import)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !form.busy && form.seedInput.isNotBlank() && form.passphrase.isNotEmpty(), onClick = actions.onImportSeed) { Text(stringResource(R.string.pq_seed_import_action)) }
     }
 }
 

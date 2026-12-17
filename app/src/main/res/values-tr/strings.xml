@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Kuantum sonrası çıktılar bu ağda henüz etkin değil.</string>
     <string name="pq_err_funds">Yeterli PQ bakiyesi yok. Burada yalnızca PQ adreslerine gelen paralar gönderilebilir.</string>
     <string name="pq_err_seed">Bu cüzdanda geçerli bir PQ tohumu yok.</string>
+    <string name="pq_seed_import_action">Geri yükle</string>
     <string name="pq_sent">Gönderildi: %1$s</string>
 </resources>

@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Las salidas poscuánticas aún no están activas en esta red.</string>
     <string name="pq_err_funds">Fondos PQ insuficientes. Solo se pueden enviar monedas recibidas en direcciones PQ.</string>
     <string name="pq_err_seed">Esta cartera no tiene una semilla PQ válida.</string>
+    <string name="pq_seed_import_action">Restaurar</string>
     <string name="pq_sent">Enviado: %1$s</string>
 </resources>

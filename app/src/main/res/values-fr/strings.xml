@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">Les sorties post-quantiques ne sont pas encore actives sur ce réseau.</string>
     <string name="pq_err_funds">Fonds PQ insuffisants. Seules les pièces reçues sur des adresses PQ peuvent être envoyées ici.</string>
     <string name="pq_err_seed">Ce portefeuille n\'a pas de graine PQ valide.</string>
+    <string name="pq_seed_import_action">Restaurer</string>
     <string name="pq_sent">Envoyé : %1$s</string>
 </resources>

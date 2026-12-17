@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">이 네트워크에서는 포스트 양자 출력이 아직 활성화되지 않았습니다.</string>
     <string name="pq_err_funds">PQ 잔액이 부족합니다. 여기서는 PQ 주소로 받은 코인만 보낼 수 있습니다.</string>
     <string name="pq_err_seed">이 지갑에는 유효한 PQ 시드가 없습니다.</string>
+    <string name="pq_seed_import_action">복원</string>
     <string name="pq_sent">전송됨: %1$s</string>
 </resources>

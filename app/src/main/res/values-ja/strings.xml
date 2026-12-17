@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">このネットワークではポスト量子出力はまだ有効ではありません。</string>
     <string name="pq_err_funds">PQ 残高が不足しています。ここでは PQ アドレスで受け取ったコインのみ送金できます。</string>
     <string name="pq_err_seed">このウォレットには有効な PQ シードがありません。</string>
+    <string name="pq_seed_import_action">復元</string>
     <string name="pq_sent">送金しました: %1$s</string>
 </resources>

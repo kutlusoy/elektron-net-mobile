@@ -982,5 +982,6 @@
     <string name="pq_err_not_active">مخرجات ما بعد الكم غير مفعّلة في هذه الشبكة بعد.</string>
     <string name="pq_err_funds">رصيد PQ غير كافٍ. يمكن إرسال العملات المستلمة على عناوين PQ فقط.</string>
     <string name="pq_err_seed">لا تملك هذه المحفظة بذرة PQ صالحة.</string>
+    <string name="pq_seed_import_action">استعادة</string>
     <string name="pq_sent">تم الإرسال: %1$s</string>
 </resources>
