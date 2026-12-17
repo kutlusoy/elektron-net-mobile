@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">टेक्स्ट में अनुमति रहित अक्षर हैं।</string>
     <string name="msg_confirm_label">ब्लॉक में टेक्स्ट</string>
     <string name="msg_fee_estimate">टेक्स्ट के लिए अतिरिक्त शुल्क: लगभग %1$s</string>
+    <string name="pq_title">क्वांटम-सुरक्षित (PQ)</string>
+    <string name="tools_pq_desc">पोस्ट-क्वांटम पतों (be1z) से प्राप्त करें और भेजें। आपका सामान्य पता ही डिफ़ॉल्ट रहता है।</string>
+    <string name="pq_intro">पोस्ट-क्वांटम आउटपुट ML-DSA-44 से बंधे होते हैं और SLH-DSA-SHA2-128s रिज़र्व है। ये बड़े होते हैं और अधिक शुल्क लगता है। नेटवर्क पर सक्रिय होने के बाद ही उपयोग करें। हर क्रिया में पासफ़्रेज़ दें।</string>
+    <string name="pq_balance">PQ शेष: %1$s %2$s</string>
+    <string name="pq_new_address">नया PQ पता</string>
+    <string name="pq_send_action">PQ शेष से भेजें</string>
+    <string name="pq_seed_show">PQ सीड दिखाएँ</string>
+    <string name="pq_seed_warn">PQ सीड वाला कोई भी आपके PQ सिक्के खर्च कर सकता है। इसे ऑफ़लाइन रखें और साझा न करें।</string>
+    <string name="pq_seed_import">PQ सीड पुनर्स्थापित करें (64 हेक्स अक्षर)</string>
+    <string name="pq_err_not_active">पोस्ट-क्वांटम आउटपुट इस नेटवर्क पर अभी सक्रिय नहीं हैं।</string>
+    <string name="pq_err_funds">पर्याप्त PQ राशि नहीं है। यहाँ केवल PQ पतों पर मिले सिक्के भेजे जा सकते हैं।</string>
+    <string name="pq_err_seed">इस वॉलेट में मान्य PQ सीड नहीं है।</string>
+    <string name="pq_sent">भेजा गया: %1$s</string>
 </resources>

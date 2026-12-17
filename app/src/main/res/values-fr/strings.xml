@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Le texte contient des caractères non autorisés.</string>
     <string name="msg_confirm_label">Texte dans le bloc</string>
     <string name="msg_fee_estimate">Frais supplémentaires pour le texte : environ %1$s</string>
+    <string name="pq_title">Résistant au quantique (PQ)</string>
+    <string name="tools_pq_desc">Recevez et envoyez avec des adresses post-quantiques (be1z). Votre adresse normale reste celle par défaut.</string>
+    <string name="pq_intro">Les sorties post-quantiques s\'engagent sur ML-DSA-44 avec SLH-DSA-SHA2-128s en réserve. Elles sont plus grosses et coûtent plus de frais. Ne les utilisez qu\'une fois activées par le réseau. Saisissez votre phrase secrète à chaque action.</string>
+    <string name="pq_balance">Solde PQ : %1$s %2$s</string>
+    <string name="pq_new_address">Nouvelle adresse PQ</string>
+    <string name="pq_send_action">Envoyer depuis le solde PQ</string>
+    <string name="pq_seed_show">Afficher la graine PQ</string>
+    <string name="pq_seed_warn">Quiconque possède la graine PQ peut dépenser vos pièces PQ. Gardez-la hors ligne et ne la partagez jamais.</string>
+    <string name="pq_seed_import">Restaurer la graine PQ (64 caractères hex)</string>
+    <string name="pq_err_not_active">Les sorties post-quantiques ne sont pas encore actives sur ce réseau.</string>
+    <string name="pq_err_funds">Fonds PQ insuffisants. Seules les pièces reçues sur des adresses PQ peuvent être envoyées ici.</string>
+    <string name="pq_err_seed">Ce portefeuille n\'a pas de graine PQ valide.</string>
+    <string name="pq_sent">Envoyé : %1$s</string>
 </resources>

@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Der Text enthält nicht erlaubte Zeichen.</string>
     <string name="msg_confirm_label">Text im Block</string>
     <string name="msg_fee_estimate">Zusätzliche Gebühr für den Text: ca. %1$s</string>
+    <string name="pq_title">Quantensicher (PQ)</string>
+    <string name="tools_pq_desc">Mit Post-Quanten-Adressen (be1z) empfangen und senden. Deine normale Adresse bleibt der Standard.</string>
+    <string name="pq_intro">Post-Quanten-Outputs legen sich auf ML-DSA-44 fest, SLH-DSA-SHA2-128s dient als Reserve. Sie sind größer und kosten mehr Gebühren. Nutze sie erst, wenn das Netzwerk sie aktiviert hat. Gib bei jeder Aktion deine Passphrase ein.</string>
+    <string name="pq_balance">PQ-Guthaben: %1$s %2$s</string>
+    <string name="pq_new_address">Neue PQ-Adresse</string>
+    <string name="pq_send_action">Von PQ-Guthaben senden</string>
+    <string name="pq_seed_show">PQ-Seed anzeigen</string>
+    <string name="pq_seed_warn">Wer den PQ-Seed hat, kann deine PQ-Coins ausgeben. Bewahre ihn offline auf und gib ihn nie weiter.</string>
+    <string name="pq_seed_import">PQ-Seed wiederherstellen (64 Hex-Zeichen)</string>
+    <string name="pq_err_not_active">Post-Quanten-Outputs sind in diesem Netzwerk noch nicht aktiv.</string>
+    <string name="pq_err_funds">Nicht genug PQ-Guthaben. Hier können nur Coins gesendet werden, die auf PQ-Adressen eingegangen sind.</string>
+    <string name="pq_err_seed">Diese Wallet hat keinen gültigen PQ-Seed.</string>
+    <string name="pq_sent">Gesendet: %1$s</string>
 </resources>

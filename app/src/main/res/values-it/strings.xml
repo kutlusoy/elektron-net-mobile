@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Il testo contiene caratteri non consentiti.</string>
     <string name="msg_confirm_label">Testo nel blocco</string>
     <string name="msg_fee_estimate">Commissione aggiuntiva per il testo: circa %1$s</string>
+    <string name="pq_title">Resistente ai quanti (PQ)</string>
+    <string name="tools_pq_desc">Ricevi e invia con indirizzi post-quantistici (be1z). Il tuo indirizzo normale resta quello predefinito.</string>
+    <string name="pq_intro">Gli output post-quantistici si impegnano su ML-DSA-44 con SLH-DSA-SHA2-128s come riserva. Sono più grandi e costano più commissioni. Usali solo dopo l\'attivazione sulla rete. Inserisci la passphrase a ogni azione.</string>
+    <string name="pq_balance">Saldo PQ: %1$s %2$s</string>
+    <string name="pq_new_address">Nuovo indirizzo PQ</string>
+    <string name="pq_send_action">Invia dal saldo PQ</string>
+    <string name="pq_seed_show">Mostra seed PQ</string>
+    <string name="pq_seed_warn">Chi ha il seed PQ può spendere le tue monete PQ. Conservalo offline e non condividerlo.</string>
+    <string name="pq_seed_import">Ripristina seed PQ (64 caratteri hex)</string>
+    <string name="pq_err_not_active">Gli output post-quantistici non sono ancora attivi su questa rete.</string>
+    <string name="pq_err_funds">Fondi PQ insufficienti. Si possono inviare solo monete ricevute su indirizzi PQ.</string>
+    <string name="pq_err_seed">Questo portafoglio non ha un seed PQ valido.</string>
+    <string name="pq_sent">Inviato: %1$s</string>
 </resources>

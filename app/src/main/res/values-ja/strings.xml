@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">テキストに使用できない文字が含まれています。</string>
     <string name="msg_confirm_label">ブロック内のテキスト</string>
     <string name="msg_fee_estimate">テキストの追加手数料：約 %1$s</string>
+    <string name="pq_title">耐量子 (PQ)</string>
+    <string name="tools_pq_desc">ポスト量子アドレス (be1z) で受け取り・送金します。通常のアドレスが引き続き標準です。</string>
+    <string name="pq_intro">ポスト量子出力は ML-DSA-44 に紐づき、SLH-DSA-SHA2-128s が予備です。サイズが大きく手数料も高くなります。ネットワークで有効化されてから使用してください。操作ごとにパスフレーズを入力します。</string>
+    <string name="pq_balance">PQ 残高: %1$s %2$s</string>
+    <string name="pq_new_address">新しい PQ アドレス</string>
+    <string name="pq_send_action">PQ 残高から送金</string>
+    <string name="pq_seed_show">PQ シードを表示</string>
+    <string name="pq_seed_warn">PQ シードを持つ人は PQ コインを使えます。オフラインで保管し、共有しないでください。</string>
+    <string name="pq_seed_import">PQ シードを復元 (16進64文字)</string>
+    <string name="pq_err_not_active">このネットワークではポスト量子出力はまだ有効ではありません。</string>
+    <string name="pq_err_funds">PQ 残高が不足しています。ここでは PQ アドレスで受け取ったコインのみ送金できます。</string>
+    <string name="pq_err_seed">このウォレットには有効な PQ シードがありません。</string>
+    <string name="pq_sent">送金しました: %1$s</string>
 </resources>

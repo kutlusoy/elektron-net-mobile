@@ -981,4 +981,17 @@
     <string name="msg_err_invalid">The text contains characters that are not allowed.</string>
     <string name="msg_confirm_label">Text in block</string>
     <string name="msg_fee_estimate">Extra fee for the text: about %1$s</string>
+    <string name="pq_title">Quantum-safe (PQ)</string>
+    <string name="tools_pq_desc">Receive and send with post-quantum addresses (be1z). Your normal address stays the default.</string>
+    <string name="pq_intro">Post-quantum outputs commit to ML-DSA-44 with SLH-DSA-SHA2-128s as standby. They are larger and cost more fees. Use them only after the network has activated them. Enter your passphrase for every action.</string>
+    <string name="pq_balance">PQ balance: %1$s %2$s</string>
+    <string name="pq_new_address">New PQ address</string>
+    <string name="pq_send_action">Send from PQ balance</string>
+    <string name="pq_seed_show">Show PQ seed</string>
+    <string name="pq_seed_warn">Anyone with the PQ seed can spend your PQ coins. Keep it offline and never share it.</string>
+    <string name="pq_seed_import">Restore PQ seed (64 hex characters)</string>
+    <string name="pq_err_not_active">Post-quantum outputs are not active on this network yet.</string>
+    <string name="pq_err_funds">Not enough PQ funds. Only coins received on PQ addresses can be sent here.</string>
+    <string name="pq_err_seed">This wallet has no valid PQ seed.</string>
+    <string name="pq_sent">Sent: %1$s</string>
 </resources>

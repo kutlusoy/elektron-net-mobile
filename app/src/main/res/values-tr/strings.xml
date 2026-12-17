@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Metin izin verilmeyen karakterler içeriyor.</string>
     <string name="msg_confirm_label">Bloktaki metin</string>
     <string name="msg_fee_estimate">Metin için ek ücret: yaklaşık %1$s</string>
+    <string name="pq_title">Kuantum güvenli (PQ)</string>
+    <string name="tools_pq_desc">Kuantum sonrası adreslerle (be1z) alın ve gönderin. Normal adresiniz varsayılan kalır.</string>
+    <string name="pq_intro">Kuantum sonrası çıktılar ML-DSA-44 ile bağlanır, SLH-DSA-SHA2-128s yedektir. Daha büyüktür ve daha fazla ücret öder. Ağ etkinleştirdikten sonra kullanın. Her işlemde parolanızı girin.</string>
+    <string name="pq_balance">PQ bakiyesi: %1$s %2$s</string>
+    <string name="pq_new_address">Yeni PQ adresi</string>
+    <string name="pq_send_action">PQ bakiyesinden gönder</string>
+    <string name="pq_seed_show">PQ tohumunu göster</string>
+    <string name="pq_seed_warn">PQ tohumuna sahip olan PQ paralarınızı harcayabilir. Çevrimdışı saklayın, paylaşmayın.</string>
+    <string name="pq_seed_import">PQ tohumunu geri yükle (64 hex karakter)</string>
+    <string name="pq_err_not_active">Kuantum sonrası çıktılar bu ağda henüz etkin değil.</string>
+    <string name="pq_err_funds">Yeterli PQ bakiyesi yok. Burada yalnızca PQ adreslerine gelen paralar gönderilebilir.</string>
+    <string name="pq_err_seed">Bu cüzdanda geçerli bir PQ tohumu yok.</string>
+    <string name="pq_sent">Gönderildi: %1$s</string>
 </resources>

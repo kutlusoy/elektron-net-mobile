@@ -20,7 +20,7 @@ import org.elektronnet.mobile.service.NodeHost
 import org.elektronnet.mobile.ui.send.SendScreen
 import org.elektronnet.mobile.wallet.EscrowRecord
 
-enum class ToolsPage { Hub, Escrows, EscrowDetail, Psbt, Sweep, Messages }
+enum class ToolsPage { Hub, Escrows, EscrowDetail, Psbt, Sweep, Messages, Pq }
 
 private typealias Page = ToolsPage
 
@@ -56,6 +56,7 @@ fun ToolsScreen(onClose: () -> Unit, start: ToolsPage = ToolsPage.Hub, scanSigne
             ToolEntry(R.string.psbt_title, R.string.tools_psbt_desc) { page = Page.Psbt }
             ToolEntry(R.string.sweep_title, R.string.tools_sweep_desc) { page = Page.Sweep }
             if (!watchOnly) ToolEntry(R.string.msg_title, R.string.tools_msg_desc) { page = Page.Messages }
+            if (!watchOnly) ToolEntry(R.string.pq_title, R.string.tools_pq_desc) { page = Page.Pq }
             if (watchOnly) Hint(stringResource(R.string.watch_tools_hint))
         }
         page == Page.Escrows -> EscrowListScreen(onBack = { page = Page.Hub }, onOpen = { escrowId = it; page = Page.EscrowDetail })
@@ -69,6 +70,7 @@ fun ToolsScreen(onClose: () -> Unit, start: ToolsPage = ToolsPage.Hub, scanSigne
         page == Page.Psbt -> PsbtScreen(labels, onBack = backToHub, scanFirst = scanSigned && start == ToolsPage.Psbt)
         page == Page.Sweep -> SweepScreen(onBack = backToHub)
         page == Page.Messages -> MessageScreen(onBack = backToHub)
+        page == Page.Pq -> PqScreen(onBack = backToHub)
     }
 }
 

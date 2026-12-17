@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Teks berisi karakter yang tidak diizinkan.</string>
     <string name="msg_confirm_label">Teks di blok</string>
     <string name="msg_fee_estimate">Biaya tambahan untuk teks: sekitar %1$s</string>
+    <string name="pq_title">Aman kuantum (PQ)</string>
+    <string name="tools_pq_desc">Terima dan kirim dengan alamat pasca-kuantum (be1z). Alamat normal Anda tetap menjadi default.</string>
+    <string name="pq_intro">Output pasca-kuantum terikat pada ML-DSA-44 dengan SLH-DSA-SHA2-128s sebagai cadangan. Ukurannya lebih besar dan biayanya lebih mahal. Gunakan hanya setelah jaringan mengaktifkannya. Masukkan frasa sandi di setiap tindakan.</string>
+    <string name="pq_balance">Saldo PQ: %1$s %2$s</string>
+    <string name="pq_new_address">Alamat PQ baru</string>
+    <string name="pq_send_action">Kirim dari saldo PQ</string>
+    <string name="pq_seed_show">Tampilkan seed PQ</string>
+    <string name="pq_seed_warn">Siapa pun yang memiliki seed PQ dapat membelanjakan koin PQ Anda. Simpan offline dan jangan dibagikan.</string>
+    <string name="pq_seed_import">Pulihkan seed PQ (64 karakter hex)</string>
+    <string name="pq_err_not_active">Output pasca-kuantum belum aktif di jaringan ini.</string>
+    <string name="pq_err_funds">Dana PQ tidak cukup. Hanya koin yang diterima di alamat PQ yang dapat dikirim di sini.</string>
+    <string name="pq_err_seed">Dompet ini tidak memiliki seed PQ yang valid.</string>
+    <string name="pq_sent">Terkirim: %1$s</string>
 </resources>

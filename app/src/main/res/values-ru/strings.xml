@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Текст содержит недопустимые символы.</string>
     <string name="msg_confirm_label">Текст в блоке</string>
     <string name="msg_fee_estimate">Дополнительная комиссия за текст: около %1$s</string>
+    <string name="pq_title">Квантовая защита (PQ)</string>
+    <string name="tools_pq_desc">Получайте и отправляйте на постквантовые адреса (be1z). Обычный адрес остаётся по умолчанию.</string>
+    <string name="pq_intro">Постквантовые выходы привязаны к ML-DSA-44, а SLH-DSA-SHA2-128s служит резервом. Они больше и стоят дороже. Используйте их только после активации в сети. Вводите парольную фразу при каждом действии.</string>
+    <string name="pq_balance">Баланс PQ: %1$s %2$s</string>
+    <string name="pq_new_address">Новый PQ-адрес</string>
+    <string name="pq_send_action">Отправить с баланса PQ</string>
+    <string name="pq_seed_show">Показать PQ-seed</string>
+    <string name="pq_seed_warn">Любой, у кого есть PQ-seed, может потратить ваши PQ-монеты. Храните его офлайн и никому не показывайте.</string>
+    <string name="pq_seed_import">Восстановить PQ-seed (64 hex-символа)</string>
+    <string name="pq_err_not_active">Постквантовые выходы в этой сети ещё не активны.</string>
+    <string name="pq_err_funds">Недостаточно PQ-средств. Отправить можно только монеты, полученные на PQ-адреса.</string>
+    <string name="pq_err_seed">В этом кошельке нет действительного PQ-seed.</string>
+    <string name="pq_sent">Отправлено: %1$s</string>
 </resources>

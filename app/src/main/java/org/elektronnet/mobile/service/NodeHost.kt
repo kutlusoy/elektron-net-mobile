@@ -488,6 +488,8 @@ object NodeHost {
     fun sweepEngine(): SweepEngine? =
         runningSupervisor()?.let { SweepEngine(it.rpc.asWalletRpc(timeoutMs = SCAN_TIMEOUT_MS), ChainConfig.isTestnet, addressCheck) }
 
+    fun pqWallet(): org.elektronnet.mobile.wallet.PqWallet? = runningSupervisor()?.let { org.elektronnet.mobile.wallet.PqWallet(it.rpc.asWalletRpc(timeoutMs = 300_000), addressCheck, activeWallet) }
+
     fun messageTools(): MessageTools? = runningSupervisor()?.let { MessageTools(it.rpc.asWalletRpc(), addressCheck, activeWallet) }
 
     fun consoleRunner(): org.elektronnet.mobile.console.ConsoleRunner? {

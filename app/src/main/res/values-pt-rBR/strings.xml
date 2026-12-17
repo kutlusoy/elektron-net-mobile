@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">O texto contém caracteres não permitidos.</string>
     <string name="msg_confirm_label">Texto no bloco</string>
     <string name="msg_fee_estimate">Taxa extra pelo texto: cerca de %1$s</string>
+    <string name="pq_title">Seguro contra quântica (PQ)</string>
+    <string name="tools_pq_desc">Receba e envie com endereços pós-quânticos (be1z). Seu endereço normal continua sendo o padrão.</string>
+    <string name="pq_intro">As saídas pós-quânticas se comprometem com ML-DSA-44 e SLH-DSA-SHA2-128s como reserva. São maiores e custam mais taxa. Use-as só depois que a rede as ativar. Informe sua frase secreta a cada ação.</string>
+    <string name="pq_balance">Saldo PQ: %1$s %2$s</string>
+    <string name="pq_new_address">Novo endereço PQ</string>
+    <string name="pq_send_action">Enviar do saldo PQ</string>
+    <string name="pq_seed_show">Mostrar semente PQ</string>
+    <string name="pq_seed_warn">Quem tiver a semente PQ pode gastar suas moedas PQ. Guarde offline e nunca compartilhe.</string>
+    <string name="pq_seed_import">Restaurar semente PQ (64 caracteres hex)</string>
+    <string name="pq_err_not_active">As saídas pós-quânticas ainda não estão ativas nesta rede.</string>
+    <string name="pq_err_funds">Fundos PQ insuficientes. Só moedas recebidas em endereços PQ podem ser enviadas aqui.</string>
+    <string name="pq_err_seed">Esta carteira não tem uma semente PQ válida.</string>
+    <string name="pq_sent">Enviado: %1$s</string>
 </resources>

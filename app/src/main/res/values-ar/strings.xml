@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">يحتوي النص على أحرف غير مسموح بها.</string>
     <string name="msg_confirm_label">النص في الكتلة</string>
     <string name="msg_fee_estimate">رسوم إضافية للنص: حوالي %1$s</string>
+    <string name="pq_title">آمن كمّيًا (PQ)</string>
+    <string name="tools_pq_desc">استلم وأرسل بعناوين ما بعد الكم (be1z). يبقى عنوانك العادي هو الافتراضي.</string>
+    <string name="pq_intro">تلتزم مخرجات ما بعد الكم بـ ML-DSA-44 مع SLH-DSA-SHA2-128s كاحتياطي. وهي أكبر وتكلف رسومًا أكثر. استخدمها فقط بعد تفعيل الشبكة لها. أدخل عبارة المرور في كل إجراء.</string>
+    <string name="pq_balance">رصيد PQ: %1$s %2$s</string>
+    <string name="pq_new_address">عنوان PQ جديد</string>
+    <string name="pq_send_action">إرسال من رصيد PQ</string>
+    <string name="pq_seed_show">عرض بذرة PQ</string>
+    <string name="pq_seed_warn">من يملك بذرة PQ يستطيع إنفاق عملاتك. احفظها دون اتصال ولا تشاركها.</string>
+    <string name="pq_seed_import">استعادة بذرة PQ (64 حرف hex)</string>
+    <string name="pq_err_not_active">مخرجات ما بعد الكم غير مفعّلة في هذه الشبكة بعد.</string>
+    <string name="pq_err_funds">رصيد PQ غير كافٍ. يمكن إرسال العملات المستلمة على عناوين PQ فقط.</string>
+    <string name="pq_err_seed">لا تملك هذه المحفظة بذرة PQ صالحة.</string>
+    <string name="pq_sent">تم الإرسال: %1$s</string>
 </resources>

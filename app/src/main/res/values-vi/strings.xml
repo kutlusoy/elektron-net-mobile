@@ -970,4 +970,17 @@
     <string name="msg_err_invalid">Văn bản chứa ký tự không được phép.</string>
     <string name="msg_confirm_label">Văn bản trong khối</string>
     <string name="msg_fee_estimate">Phí thêm cho văn bản: khoảng %1$s</string>
+    <string name="pq_title">Chống lượng tử (PQ)</string>
+    <string name="tools_pq_desc">Nhận và gửi bằng địa chỉ hậu lượng tử (be1z). Địa chỉ thường vẫn là mặc định.</string>
+    <string name="pq_intro">Đầu ra hậu lượng tử cam kết với ML-DSA-44, SLH-DSA-SHA2-128s là dự phòng. Chúng lớn hơn và tốn phí hơn. Chỉ dùng sau khi mạng đã kích hoạt. Nhập cụm mật khẩu cho mỗi thao tác.</string>
+    <string name="pq_balance">Số dư PQ: %1$s %2$s</string>
+    <string name="pq_new_address">Địa chỉ PQ mới</string>
+    <string name="pq_send_action">Gửi từ số dư PQ</string>
+    <string name="pq_seed_show">Hiện seed PQ</string>
+    <string name="pq_seed_warn">Ai có seed PQ đều có thể tiêu coin PQ của bạn. Hãy lưu ngoại tuyến và không chia sẻ.</string>
+    <string name="pq_seed_import">Khôi phục seed PQ (64 ký tự hex)</string>
+    <string name="pq_err_not_active">Đầu ra hậu lượng tử chưa được kích hoạt trên mạng này.</string>
+    <string name="pq_err_funds">Không đủ số dư PQ. Chỉ gửi được coin nhận trên địa chỉ PQ.</string>
+    <string name="pq_err_seed">Ví này không có seed PQ hợp lệ.</string>
+    <string name="pq_sent">Đã gửi: %1$s</string>
 </resources>
