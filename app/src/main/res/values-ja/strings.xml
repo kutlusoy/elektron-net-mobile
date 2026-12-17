@@ -984,4 +984,15 @@
     <string name="pq_err_seed">このウォレットには有効な PQ シードがありません。</string>
     <string name="pq_seed_import_action">復元</string>
     <string name="pq_sent">送金しました: %1$s</string>
+    <string name="receive_pq">ポスト量子アドレス (PQ)</string>
+    <string name="receive_pq_hint">通常のアドレスの代わりに量子耐性のあるアドレスを使います。サイズが大きく手数料も高くなります。</string>
+    <string name="receive_pq_note">このアドレスへの支払いは、ネットワークがPQ出力を有効化した後にのみ可能です。通常のアドレスは引き続きデフォルトです。</string>
+    <string name="send_pq_from">PQ残高から支払う</string>
+    <string name="send_pq_from_hint">PQアドレスで利用可能: %1$s %2$s。宛先は通常のアドレスでもPQアドレスでも構いません。</string>
+    <string name="send_pq_review_fee">手数料率 %1$s sat/vB。最終的な手数料は送信後に確定します。PQ署名は大きくなります。</string>
+    <string name="send_recipient_pq">ポスト量子アドレスを認識しました: %1$s</string>
+    <string name="balance_normal">通常: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">ウォレットキーからPQコインを探す</string>
+    <string name="pq_restore_wallet_hint">ウォレットを単語またはキーから復元した後、PQコインを再び見つけます。再スキャンを実行します。</string>
 </resources>

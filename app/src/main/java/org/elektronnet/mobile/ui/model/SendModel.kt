@@ -11,12 +11,13 @@ sealed interface RecipientState {
     data object Empty : RecipientState
     data object Valid : RecipientState
     data object Legacy : RecipientState
+    data object Pq : RecipientState
     data class Foreign(val hrp: String) : RecipientState
     data object Invalid : RecipientState
 }
 
 data class ResolvedRecipient(val state: RecipientState, val address: String?, val amountLep: Long?, val note: String?) {
-    val usable: Boolean get() = state == RecipientState.Valid || state == RecipientState.Legacy
+    val usable: Boolean get() = state == RecipientState.Valid || state == RecipientState.Legacy || state == RecipientState.Pq
 }
 
 sealed interface AmountState {
@@ -44,7 +45,7 @@ object SendInput {
             }
         }
         val kind = check.classify(trimmed)
-        return ResolvedRecipient(stateOf(kind), if (kind == AddressKind.Native || kind == AddressKind.LegacyBase58) check.normalized(trimmed) else null, null, null)
+        return ResolvedRecipient(stateOf(kind), if (kind == AddressKind.Native || kind == AddressKind.PostQuantum || kind == AddressKind.LegacyBase58) check.normalized(trimmed) else null, null, null)
     }
 
     // fiatRate set: the text is an amount in the fiat currency of that rate
@@ -61,6 +62,7 @@ object SendInput {
 
     private fun stateOf(kind: AddressKind): RecipientState = when (kind) {
         AddressKind.Native -> RecipientState.Valid
+        AddressKind.PostQuantum -> RecipientState.Pq
         AddressKind.LegacyBase58 -> RecipientState.Legacy
         is AddressKind.ForeignNetwork -> RecipientState.Foreign(kind.hrp)
         AddressKind.Invalid -> RecipientState.Invalid

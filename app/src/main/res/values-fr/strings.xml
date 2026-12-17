@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Ce portefeuille n\'a pas de graine PQ valide.</string>
     <string name="pq_seed_import_action">Restaurer</string>
     <string name="pq_sent">Envoyé : %1$s</string>
+    <string name="receive_pq">Adresse post-quantique (PQ)</string>
+    <string name="receive_pq_hint">Adresse résistante au quantique à la place de l\'adresse normale. Plus grande et plus chère en frais.</string>
+    <string name="receive_pq_note">Les paiements vers cette adresse ne sont possibles qu\'après l\'activation des sorties PQ par le réseau. Votre adresse normale reste celle par défaut.</string>
+    <string name="send_pq_from">Payer depuis le solde PQ</string>
+    <string name="send_pq_from_hint">Disponible sur les adresses PQ : %1$s %2$s. La destination peut être une adresse normale ou PQ.</string>
+    <string name="send_pq_review_fee">Taux %1$s sat/vB. Les frais définitifs sont connus après l\'envoi, les signatures PQ sont plus grandes.</string>
+    <string name="send_recipient_pq">Adresse post-quantique reconnue : %1$s</string>
+    <string name="balance_normal">Normal : %1$s %2$s</string>
+    <string name="balance_pq">PQ : %1$s %2$s</string>
+    <string name="pq_restore_wallet">Retrouver les pièces PQ depuis la clé du portefeuille</string>
+    <string name="pq_restore_wallet_hint">Après la restauration du portefeuille depuis ses mots ou sa clé, cela retrouve vos pièces PQ. Lance un nouveau scan.</string>
 </resources>

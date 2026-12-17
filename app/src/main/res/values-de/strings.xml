@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Diese Wallet hat keinen gültigen PQ-Seed.</string>
     <string name="pq_seed_import_action">Wiederherstellen</string>
     <string name="pq_sent">Gesendet: %1$s</string>
+    <string name="receive_pq">Post-Quanten-Adresse (PQ)</string>
+    <string name="receive_pq_hint">Quantensichere Adresse statt der normalen. Größer und mit höheren Gebühren.</string>
+    <string name="receive_pq_note">Zahlungen an diese Adresse sind erst möglich, wenn das Netzwerk PQ-Outputs aktiviert hat. Deine normale Adresse bleibt der Standard.</string>
+    <string name="send_pq_from">Von PQ-Guthaben zahlen</string>
+    <string name="send_pq_from_hint">Verfügbar auf PQ-Adressen: %1$s %2$s. Das Ziel kann eine normale oder eine PQ-Adresse sein.</string>
+    <string name="send_pq_review_fee">Gebührensatz %1$s sat/vB. Die endgültige Gebühr steht nach dem Senden fest, PQ-Signaturen sind größer.</string>
+    <string name="send_recipient_pq">Post-Quanten-Adresse erkannt: %1$s</string>
+    <string name="balance_normal">Normal: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">PQ-Coins aus Wallet-Schlüssel suchen</string>
+    <string name="pq_restore_wallet_hint">Nach der Wiederherstellung der Wallet aus Wörtern oder Schlüssel findet dies deine PQ-Coins wieder. Startet einen Rescan.</string>
 </resources>

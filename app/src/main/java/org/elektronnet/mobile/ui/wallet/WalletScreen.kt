@@ -70,6 +70,10 @@ fun WalletScreen(
                     Text(main, style = MaterialTheme.typography.displaySmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     val other = if (main == elek) fiat else elek
                     other?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (balance.pqLep > 0) {
+                        Text(stringResource(R.string.balance_normal, Amount.display(balance.trustedLep - balance.pqLep), Amount.unitSymbol()), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.balance_pq, Amount.display(balance.pqLep), Amount.unitSymbol()), style = MaterialTheme.typography.bodyMedium)
+                    }
                     if (balance.reusedLep > 0) {
                         Text(stringResource(R.string.balance_reused, Amount.display(balance.reusedLep), Amount.unitSymbol()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

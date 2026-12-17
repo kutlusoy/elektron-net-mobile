@@ -47,6 +47,12 @@ class WalletReader(private val rpc: WalletRpc, private val walletName: String = 
         return Balances(lep(mine["trusted"]), lep(mine["untrusted_pending"]), lep(mine["immature"]), lep(mine["used"]))
     }
 
+    // confirmed coins on PQ addresses, the node counts them in the balances like all other coins of the wallet
+    fun pqLep(): Long {
+        val result = runCatching { rpc.call("listpqunspent", emptyList<Any?>(), walletName) as? Map<*, *> }.getOrNull() ?: return 0L
+        return (result["unspent"] as? List<*>).orEmpty().map { it as Map<*, *> }.filter { (it["confirmations"] as? Number)?.toInt()?.let { c -> c > 0 } == true }.sumOf { lep(it["amount"]) }
+    }
+
     fun transactions(limit: Int = DEFAULT_LIMIT): List<TxItem> {
         val entries = rpc.call("listtransactions", listOf("*", ENTRY_WINDOW, 0), walletName) as List<*>
         return group(entries.map { it as Map<*, *> }).reversed().sortedByDescending { it.timeSeconds }.take(limit)

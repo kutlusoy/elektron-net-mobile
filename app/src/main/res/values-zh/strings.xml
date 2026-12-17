@@ -984,4 +984,15 @@
     <string name="pq_err_seed">此钱包没有有效的 PQ 种子。</string>
     <string name="pq_seed_import_action">恢复</string>
     <string name="pq_sent">已发送：%1$s</string>
+    <string name="receive_pq">后量子地址 (PQ)</string>
+    <string name="receive_pq_hint">使用抗量子地址代替普通地址。体积更大，手续费更高。</string>
+    <string name="receive_pq_note">只有在网络激活 PQ 输出后才能向该地址付款。您的普通地址仍是默认地址。</string>
+    <string name="send_pq_from">从 PQ 余额支付</string>
+    <string name="send_pq_from_hint">PQ 地址上可用: %1$s %2$s。收款地址可以是普通地址或 PQ 地址。</string>
+    <string name="send_pq_review_fee">费率 %1$s sat/vB。最终手续费在发送后确定，PQ 签名更大。</string>
+    <string name="send_recipient_pq">已识别后量子地址: %1$s</string>
+    <string name="balance_normal">普通: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">从钱包密钥查找 PQ 币</string>
+    <string name="pq_restore_wallet_hint">从助记词或密钥恢复钱包后，此操作可重新找到您的 PQ 币。将执行重新扫描。</string>
 </resources>

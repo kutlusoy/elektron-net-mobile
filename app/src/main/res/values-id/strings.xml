@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Dompet ini tidak memiliki seed PQ yang valid.</string>
     <string name="pq_seed_import_action">Pulihkan</string>
     <string name="pq_sent">Terkirim: %1$s</string>
+    <string name="receive_pq">Alamat pasca-kuantum (PQ)</string>
+    <string name="receive_pq_hint">Alamat tahan komputer kuantum sebagai ganti alamat biasa. Lebih besar dan biayanya lebih tinggi.</string>
+    <string name="receive_pq_note">Pembayaran ke alamat ini baru mungkin setelah jaringan mengaktifkan output PQ. Alamat biasa Anda tetap menjadi default.</string>
+    <string name="send_pq_from">Bayar dari saldo PQ</string>
+    <string name="send_pq_from_hint">Tersedia di alamat PQ: %1$s %2$s. Tujuan bisa alamat biasa atau PQ.</string>
+    <string name="send_pq_review_fee">Tarif %1$s sat/vB. Biaya akhir diketahui setelah pengiriman, tanda tangan PQ lebih besar.</string>
+    <string name="send_recipient_pq">Alamat pasca-kuantum dikenali: %1$s</string>
+    <string name="balance_normal">Biasa: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Temukan koin PQ dari kunci dompet</string>
+    <string name="pq_restore_wallet_hint">Setelah dompet dipulihkan dari kata atau kunci, ini menemukan kembali koin PQ Anda. Menjalankan pemindaian ulang.</string>
 </resources>

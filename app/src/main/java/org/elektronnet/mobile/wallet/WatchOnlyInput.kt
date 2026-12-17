@@ -36,7 +36,7 @@ class WatchOnlyInput(private val testnet: Boolean, private val addresses: Addres
         if (text.isEmpty()) return WatchParse.Invalid(WatchProblem.Empty)
         if (privatePattern.containsMatchIn(text)) return WatchParse.Invalid(WatchProblem.PrivateKey)
         when (val kind = addresses.classify(text)) {
-            AddressKind.Native, AddressKind.LegacyBase58 -> return WatchParse.Ok(WatchSource.Address(addresses.normalized(text)), "address")
+            AddressKind.Native, AddressKind.PostQuantum, AddressKind.LegacyBase58 -> return WatchParse.Ok(WatchSource.Address(addresses.normalized(text)), "address")
             is AddressKind.ForeignNetwork -> return WatchParse.Invalid(WatchProblem.WrongNetwork)
             AddressKind.Invalid -> Unit
         }

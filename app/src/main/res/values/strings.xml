@@ -995,4 +995,15 @@
     <string name="pq_err_seed">This wallet has no valid PQ seed.</string>
     <string name="pq_seed_import_action">Restore</string>
     <string name="pq_sent">Sent: %1$s</string>
+    <string name="receive_pq">Post-quantum address (PQ)</string>
+    <string name="receive_pq_hint">Quantum-safe address instead of your normal one. Larger and costs more fees.</string>
+    <string name="receive_pq_note">Payments to this address are only possible once the network has activated PQ outputs. Your normal address stays the default.</string>
+    <string name="send_pq_from">Pay from PQ balance</string>
+    <string name="send_pq_from_hint">Available on PQ addresses: %1$s %2$s. The destination can be a normal or a PQ address.</string>
+    <string name="send_pq_review_fee">Fee rate %1$s sat/vB. The final fee is known after sending, PQ signatures are larger.</string>
+    <string name="send_recipient_pq">Post-quantum address recognized: %1$s</string>
+    <string name="balance_normal">Normal: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Find PQ coins from wallet key</string>
+    <string name="pq_restore_wallet_hint">After restoring the wallet from its recovery words or key, this finds your PQ coins again. Runs a rescan.</string>
 </resources>

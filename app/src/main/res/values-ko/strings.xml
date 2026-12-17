@@ -984,4 +984,15 @@
     <string name="pq_err_seed">이 지갑에는 유효한 PQ 시드가 없습니다.</string>
     <string name="pq_seed_import_action">복원</string>
     <string name="pq_sent">전송됨: %1$s</string>
+    <string name="receive_pq">포스트 양자 주소 (PQ)</string>
+    <string name="receive_pq_hint">일반 주소 대신 양자 내성 주소를 사용합니다. 크기가 크고 수수료가 더 듭니다.</string>
+    <string name="receive_pq_note">이 주소로의 결제는 네트워크가 PQ 출력을 활성화한 뒤에만 가능합니다. 일반 주소가 계속 기본값입니다.</string>
+    <string name="send_pq_from">PQ 잔액으로 결제</string>
+    <string name="send_pq_from_hint">PQ 주소에서 사용 가능: %1$s %2$s. 받는 주소는 일반 주소 또는 PQ 주소일 수 있습니다.</string>
+    <string name="send_pq_review_fee">수수료율 %1$s sat/vB. 최종 수수료는 전송 후 확정되며 PQ 서명은 더 큽니다.</string>
+    <string name="send_recipient_pq">포스트 양자 주소 인식됨: %1$s</string>
+    <string name="balance_normal">일반: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">지갑 키로 PQ 코인 찾기</string>
+    <string name="pq_restore_wallet_hint">지갑을 단어나 키로 복원한 뒤 PQ 코인을 다시 찾습니다. 재스캔을 실행합니다.</string>
 </resources>

@@ -984,4 +984,15 @@
     <string name="pq_err_seed">В этом кошельке нет действительного PQ-seed.</string>
     <string name="pq_seed_import_action">Восстановить</string>
     <string name="pq_sent">Отправлено: %1$s</string>
+    <string name="receive_pq">Постквантовый адрес (PQ)</string>
+    <string name="receive_pq_hint">Квантово-устойчивый адрес вместо обычного. Больше по размеру и дороже по комиссии.</string>
+    <string name="receive_pq_note">Платежи на этот адрес возможны только после активации PQ-выходов в сети. Обычный адрес остаётся адресом по умолчанию.</string>
+    <string name="send_pq_from">Платить с PQ-баланса</string>
+    <string name="send_pq_from_hint">Доступно на PQ-адресах: %1$s %2$s. Получатель может иметь обычный или PQ-адрес.</string>
+    <string name="send_pq_review_fee">Ставка %1$s sat/vB. Итоговая комиссия известна после отправки, PQ-подписи больше.</string>
+    <string name="send_recipient_pq">Постквантовый адрес распознан: %1$s</string>
+    <string name="balance_normal">Обычный: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Найти PQ-монеты по ключу кошелька</string>
+    <string name="pq_restore_wallet_hint">После восстановления кошелька из слов или ключа это снова находит ваши PQ-монеты. Запускает пересканирование.</string>
 </resources>

@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Esta carteira não tem uma semente PQ válida.</string>
     <string name="pq_seed_import_action">Restaurar</string>
     <string name="pq_sent">Enviado: %1$s</string>
+    <string name="receive_pq">Endereço pós-quântico (PQ)</string>
+    <string name="receive_pq_hint">Endereço resistente a computadores quânticos no lugar do normal. Maior e com taxas mais altas.</string>
+    <string name="receive_pq_note">Pagamentos a este endereço só são possíveis depois que a rede ativar as saídas PQ. Seu endereço normal continua sendo o padrão.</string>
+    <string name="send_pq_from">Pagar do saldo PQ</string>
+    <string name="send_pq_from_hint">Disponível em endereços PQ: %1$s %2$s. O destino pode ser um endereço normal ou PQ.</string>
+    <string name="send_pq_review_fee">Taxa %1$s sat/vB. A taxa final é conhecida após o envio, as assinaturas PQ são maiores.</string>
+    <string name="send_recipient_pq">Endereço pós-quântico reconhecido: %1$s</string>
+    <string name="balance_normal">Normal: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Encontrar moedas PQ pela chave da carteira</string>
+    <string name="pq_restore_wallet_hint">Depois de restaurar a carteira por palavras ou chave, isso encontra suas moedas PQ novamente. Executa uma nova varredura.</string>
 </resources>

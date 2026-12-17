@@ -55,6 +55,7 @@ class PqActions(
     val onSend: (Long, BigDecimal?) -> Unit,
     val onShowSeed: () -> Unit,
     val onImportSeed: () -> Unit,
+    val onRestoreFromWallet: () -> Unit = {},
 )
 
 @Composable
@@ -80,7 +81,7 @@ fun PqScreen(onBack: () -> Unit) {
                 runCatching { action(NodeHost.pqWallet() ?: throw PqException(PqFailure.NodeNotReady), pass) }
             }
             form.busy = false
-            result.onFailure { form.error = pqErrorText((it as? PqException)?.failure ?: PqFailure.Unknown) }
+            result.onFailure { form.error = pqFailureText((it as? PqException)?.failure ?: PqFailure.Unknown) }
             refresh++
         }
     }
@@ -91,6 +92,7 @@ fun PqScreen(onBack: () -> Unit) {
             onNewAddress = { run { wallet, pass -> form.address = wallet.newAddress(pass) } },
             onSend = { lep, rate -> run { wallet, pass -> form.done = wallet.send(form.recipient, lep, rate, false, pass).txid } },
             onShowSeed = { run { wallet, pass -> form.seed = wallet.exportSeed(pass) } },
+            onRestoreFromWallet = { run { wallet, pass -> wallet.restoreFromWalletKey(pass) } },
             onImportSeed = {
                 val value = form.seedInput
                 form.seedInput = ""
@@ -153,12 +155,14 @@ fun PqContent(form: PqFormState, actions: PqActions, onBack: () -> Unit) {
         Hint(stringResource(R.string.pq_seed_warn))
         OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !form.busy && form.passphrase.isNotEmpty(), onClick = actions.onShowSeed) { Text(stringResource(R.string.pq_seed_show)) }
         if (form.seed.isNotEmpty()) Text(form.seed, fontFamily = FontFamily.Monospace)
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !form.busy && form.passphrase.isNotEmpty(), onClick = actions.onRestoreFromWallet) { Text(stringResource(R.string.pq_restore_wallet)) }
+        Text(stringResource(R.string.pq_restore_wallet_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(value = form.seedInput, onValueChange = { form.seedInput = it; form.error = null }, label = { Text(stringResource(R.string.pq_seed_import)) }, modifier = Modifier.fillMaxWidth())
         OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = !form.busy && form.seedInput.isNotBlank() && form.passphrase.isNotEmpty(), onClick = actions.onImportSeed) { Text(stringResource(R.string.pq_seed_import_action)) }
     }
 }
 
-private fun pqErrorText(failure: PqFailure): Int = when (failure) {
+internal fun pqFailureText(failure: PqFailure): Int = when (failure) {
     PqFailure.NotActive -> R.string.pq_err_not_active
     PqFailure.InvalidAddress, PqFailure.ForeignNetwork -> R.string.send_recipient_invalid
     PqFailure.InvalidAmount -> R.string.send_amount_title

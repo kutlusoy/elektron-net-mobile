@@ -66,7 +66,7 @@ import org.elektronnet.mobile.ui.wallet.HistoryScreen
 import org.elektronnet.mobile.ui.wallet.NoWalletCard
 import org.elektronnet.mobile.ui.wallet.WalletScreen
 
-private data class WalletData(val balances: Balances, val items: List<TxItem>)
+private data class WalletData(val balances: Balances, val items: List<TxItem>, val pqLep: Long = 0L)
 
 private enum class Overlay { None, Tools, Messages, Sweep, Send, Receive, Details, Coins, Wallets, AddWallet, WatchOnly, PsbtScan, Console, Contacts, PeerScan }
 
@@ -146,7 +146,7 @@ fun AppRoot(onStart: () -> Unit, onStop: () -> Unit, onPause: () -> Unit, onResu
             if (NodeHost.appVisible) {
                 val fresh = withContext(Dispatchers.IO) {
                     val reader = NodeHost.walletReader() ?: return@withContext null
-                    runCatching { WalletData(reader.balances(), reader.transactions()) }.getOrNull()
+                    runCatching { WalletData(reader.balances(), reader.transactions(), reader.pqLep()) }.getOrNull()
                 }
                 if (fresh != null) walletData = fresh
             }
@@ -338,6 +338,7 @@ fun AppRoot(onStart: () -> Unit, onStop: () -> Unit, onPause: () -> Unit, onResu
                         walletData?.balances,
                         synced = snapshot?.headline is Headline.Synchronized,
                         hasHistory = walletData?.items?.isNotEmpty() == true,
+                        pqLep = walletData?.pqLep ?: 0L,
                     ),
                     days = HistoryModel.days(walletData?.items.orEmpty().take(RECENT_COUNT), ZoneId.systemDefault()),
                     hasMore = (walletData?.items?.size ?: 0) > RECENT_COUNT,

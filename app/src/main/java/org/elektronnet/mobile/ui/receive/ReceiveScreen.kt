@@ -25,6 +25,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import org.elektronnet.mobile.ui.SecretField
+import org.elektronnet.mobile.ui.tools.pqFailureText
+import org.elektronnet.mobile.wallet.PqException
+import org.elektronnet.mobile.wallet.PqFailure
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,6 +78,12 @@ fun ReceiveScreen(onClose: () -> Unit) {
     LaunchedEffect(fiat == null) {
         if (fiat == null && inFiat) { amount = ""; inFiat = false }
     }
+    val scope = rememberCoroutineScope()
+    var pq by remember { mutableStateOf(false) }
+    var pqAddress by remember { mutableStateOf<String?>(null) }
+    var pqPass by remember { mutableStateOf("") }
+    var pqBusy by remember { mutableStateOf(false) }
+    var pqError by remember { mutableStateOf<Int?>(null) }
     val synced = NodeHost.latest?.headline is Headline.Synchronized
 
     BackHandler(onBack = onClose)
@@ -98,7 +111,41 @@ fun ReceiveScreen(onClose: () -> Unit) {
             if (failed) Button(onClick = { attempt++ }) { Text(stringResource(R.string.action_retry)) }
             return@Column
         }
-        val model = ReceiveUiModel.build(current, NodeHost.paymentUri, amount, note, synced, fiatInput)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Switch(checked = pq, onCheckedChange = { pq = it; pqError = null })
+            Column(modifier = Modifier.padding(start = 12.dp)) {
+                Text(stringResource(R.string.receive_pq))
+                Text(stringResource(R.string.receive_pq_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (pq && pqAddress == null) {
+            SecretField(
+                value = pqPass,
+                onValueChange = { pqPass = it },
+                label = { Text(stringResource(R.string.fr_pass_label)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            pqError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Button(
+                enabled = !pqBusy,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    val pass = pqPass
+                    pqBusy = true; pqError = null
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) { runCatching { (NodeHost.pqWallet() ?: throw PqException(PqFailure.NodeNotReady)).newAddress(pass) } }
+                        pqBusy = false
+                        pqPass = ""
+                        result.onSuccess { pqAddress = it }
+                        result.onFailure { pqError = pqFailureText((it as? PqException)?.failure ?: PqFailure.Unknown) }
+                    }
+                },
+            ) { Text(stringResource(R.string.pq_new_address)) }
+            return@Column
+        }
+        val model = ReceiveUiModel.build(if (pq) pqAddress ?: current else current, NodeHost.paymentUri, amount, note, synced, fiatInput)
         QrView(model.qrText)
         Text(
             buildAnnotatedString {
@@ -113,6 +160,10 @@ fun ReceiveScreen(onClose: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = { copyAddress(context, model.copyText) }) { Text(stringResource(R.string.action_copy)) }
             Button(onClick = { share(context, model.uri) }) { Text(stringResource(R.string.action_share)) }
+        }
+        if (pq) {
+            Text(stringResource(R.string.receive_pq_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { pqAddress = null }) { Text(stringResource(R.string.pq_new_address)) }
         }
         if (model.showSyncNote) Text(stringResource(R.string.receive_sync_note), color = MaterialTheme.colorScheme.onSurfaceVariant)
         TextButton(onClick = { options = !options }) {

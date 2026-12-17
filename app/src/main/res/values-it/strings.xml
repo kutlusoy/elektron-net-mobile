@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Questo portafoglio non ha un seed PQ valido.</string>
     <string name="pq_seed_import_action">Ripristina</string>
     <string name="pq_sent">Inviato: %1$s</string>
+    <string name="receive_pq">Indirizzo post-quantistico (PQ)</string>
+    <string name="receive_pq_hint">Indirizzo resistente ai computer quantistici al posto di quello normale. Più grande e con commissioni più alte.</string>
+    <string name="receive_pq_note">I pagamenti a questo indirizzo sono possibili solo dopo l\'attivazione delle uscite PQ da parte della rete. Il tuo indirizzo normale resta quello predefinito.</string>
+    <string name="send_pq_from">Paga dal saldo PQ</string>
+    <string name="send_pq_from_hint">Disponibile su indirizzi PQ: %1$s %2$s. La destinazione può essere un indirizzo normale o PQ.</string>
+    <string name="send_pq_review_fee">Tariffa %1$s sat/vB. La commissione finale è nota dopo l\'invio, le firme PQ sono più grandi.</string>
+    <string name="send_recipient_pq">Indirizzo post-quantistico riconosciuto: %1$s</string>
+    <string name="balance_normal">Normale: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Trova le monete PQ dalla chiave del portafoglio</string>
+    <string name="pq_restore_wallet_hint">Dopo il ripristino del portafoglio da parole o chiave, ritrova le tue monete PQ. Avvia una nuova scansione.</string>
 </resources>

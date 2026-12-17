@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Ví này không có seed PQ hợp lệ.</string>
     <string name="pq_seed_import_action">Khôi phục</string>
     <string name="pq_sent">Đã gửi: %1$s</string>
+    <string name="receive_pq">Địa chỉ hậu lượng tử (PQ)</string>
+    <string name="receive_pq_hint">Địa chỉ chống máy tính lượng tử thay cho địa chỉ thường. Lớn hơn và phí cao hơn.</string>
+    <string name="receive_pq_note">Chỉ có thể thanh toán tới địa chỉ này sau khi mạng kích hoạt đầu ra PQ. Địa chỉ thường của bạn vẫn là mặc định.</string>
+    <string name="send_pq_from">Thanh toán từ số dư PQ</string>
+    <string name="send_pq_from_hint">Khả dụng trên địa chỉ PQ: %1$s %2$s. Đích đến có thể là địa chỉ thường hoặc PQ.</string>
+    <string name="send_pq_review_fee">Mức phí %1$s sat/vB. Phí cuối cùng được biết sau khi gửi, chữ ký PQ lớn hơn.</string>
+    <string name="send_recipient_pq">Đã nhận diện địa chỉ hậu lượng tử: %1$s</string>
+    <string name="balance_normal">Thường: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Tìm xu PQ từ khóa ví</string>
+    <string name="pq_restore_wallet_hint">Sau khi khôi phục ví từ các từ hoặc khóa, thao tác này tìm lại xu PQ của bạn. Chạy quét lại.</string>
 </resources>

@@ -984,4 +984,15 @@
     <string name="pq_err_seed">لا تملك هذه المحفظة بذرة PQ صالحة.</string>
     <string name="pq_seed_import_action">استعادة</string>
     <string name="pq_sent">تم الإرسال: %1$s</string>
+    <string name="receive_pq">عنوان ما بعد الكم (PQ)</string>
+    <string name="receive_pq_hint">عنوان مقاوم للحوسبة الكمومية بدلاً من العنوان العادي. أكبر حجماً ورسومه أعلى.</string>
+    <string name="receive_pq_note">الدفع إلى هذا العنوان ممكن فقط بعد تفعيل الشبكة لمخرجات PQ. يبقى عنوانك العادي هو الافتراضي.</string>
+    <string name="send_pq_from">الدفع من رصيد PQ</string>
+    <string name="send_pq_from_hint">المتاح على عناوين PQ: %1$s %2$s. يمكن أن تكون الوجهة عنواناً عادياً أو PQ.</string>
+    <string name="send_pq_review_fee">معدل الرسوم %1$s sat/vB. تُعرف الرسوم النهائية بعد الإرسال، فتوقيعات PQ أكبر.</string>
+    <string name="send_recipient_pq">تم التعرف على عنوان ما بعد الكم: %1$s</string>
+    <string name="balance_normal">عادي: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">البحث عن عملات PQ من مفتاح المحفظة</string>
+    <string name="pq_restore_wallet_hint">بعد استعادة المحفظة من كلماتها أو مفتاحها، يعثر هذا على عملات PQ مجدداً. يبدأ إعادة فحص.</string>
 </resources>

@@ -53,7 +53,14 @@ class SendEngine(
 
     fun feeFloor(): BigDecimal = guard { FeeSource(rpc).floor() }
 
-    fun spendableLep(): Long = WalletReader(rpc, walletName).balances().let { it.trustedLep + if (spendReused()) it.usedLep else 0L }
+    fun spendableLep(): Long {
+        val reader = WalletReader(rpc, walletName)
+        val balances = reader.balances()
+        val own = balances.trustedLep + (if (spendReused()) balances.usedLep else 0L)
+        return (own - reader.pqLep()).coerceAtLeast(0L)
+    }
+
+    fun pqSpendableLep(): Long = WalletReader(rpc, walletName).pqLep()
 
     fun reusedLep(): Long = WalletReader(rpc, walletName).balances().usedLep
 
@@ -95,7 +102,7 @@ class SendEngine(
 
     private fun prepareWith(request: SendRequest): PreparedSend {
         when (val kind = addresses.classify(request.address)) {
-            AddressKind.Native -> Unit
+            AddressKind.Native, AddressKind.PostQuantum -> Unit
             AddressKind.LegacyBase58 -> if (!request.allowLegacy) throw SendException(SendFailure.LegacyNotConfirmed)
             is AddressKind.ForeignNetwork -> throw SendException(SendFailure.ForeignNetwork, kind.hrp)
             AddressKind.Invalid -> throw SendException(SendFailure.InvalidAddress)

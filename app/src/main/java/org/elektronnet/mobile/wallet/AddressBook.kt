@@ -34,7 +34,7 @@ class AddressBook(private val file: File, private val check: AddressCheck) {
         if (label.isEmpty()) return ContactResult.Refused(ContactProblem.EmptyName)
         if (label.length > MAX_NAME || label.any { it.isISOControl() }) return ContactResult.Refused(ContactProblem.NameTooLong)
         val kind = check.classify(address)
-        if (kind != AddressKind.Native && kind != AddressKind.LegacyBase58) return ContactResult.Refused(ContactProblem.InvalidAddress)
+        if (kind != AddressKind.Native && kind != AddressKind.PostQuantum && kind != AddressKind.LegacyBase58) return ContactResult.Refused(ContactProblem.InvalidAddress)
         val key = check.normalized(address)
         val rows = all().filter { it.address != replacing }
         if (rows.any { it.address == key || it.name.equals(label, ignoreCase = true) }) return ContactResult.Refused(ContactProblem.Duplicate)

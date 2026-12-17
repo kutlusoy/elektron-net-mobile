@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Esta cartera no tiene una semilla PQ válida.</string>
     <string name="pq_seed_import_action">Restaurar</string>
     <string name="pq_sent">Enviado: %1$s</string>
+    <string name="receive_pq">Dirección poscuántica (PQ)</string>
+    <string name="receive_pq_hint">Dirección resistente a ordenadores cuánticos en lugar de la normal. Más grande y con más comisión.</string>
+    <string name="receive_pq_note">Los pagos a esta dirección solo son posibles cuando la red active las salidas PQ. Tu dirección normal sigue siendo la predeterminada.</string>
+    <string name="send_pq_from">Pagar desde el saldo PQ</string>
+    <string name="send_pq_from_hint">Disponible en direcciones PQ: %1$s %2$s. El destino puede ser una dirección normal o PQ.</string>
+    <string name="send_pq_review_fee">Tasa %1$s sat/vB. La comisión final se conoce tras enviar, las firmas PQ son más grandes.</string>
+    <string name="send_recipient_pq">Dirección poscuántica reconocida: %1$s</string>
+    <string name="balance_normal">Normal: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Buscar monedas PQ desde la clave de la cartera</string>
+    <string name="pq_restore_wallet_hint">Tras restaurar la cartera desde sus palabras o clave, esto vuelve a encontrar tus monedas PQ. Ejecuta un reescaneo.</string>
 </resources>

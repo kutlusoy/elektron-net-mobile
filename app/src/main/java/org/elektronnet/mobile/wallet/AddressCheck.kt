@@ -2,6 +2,7 @@ package org.elektronnet.mobile.wallet
 
 sealed interface AddressKind {
     data object Native : AddressKind
+    data object PostQuantum : AddressKind
     data object LegacyBase58 : AddressKind
     data class ForeignNetwork(val hrp: String) : AddressKind
     data object Invalid : AddressKind
@@ -15,11 +16,16 @@ class AddressCheck(private val testnet: Boolean, private val hrp: String = if (t
         val address = raw.trim()
         if (address.isEmpty()) return AddressKind.Invalid
         Bech32.decode(address)?.let { decoded ->
-            return if (decoded.hrp == hrp) AddressKind.Native else AddressKind.ForeignNetwork(decoded.hrp)
+            return if (decoded.hrp == hrp) (if (decoded.version == PQ_VERSION && decoded.program.size == PQ_PROGRAM_SIZE) AddressKind.PostQuantum else AddressKind.Native) else AddressKind.ForeignNetwork(decoded.hrp)
         }
         val payload = Base58.decodeChecked(address) ?: return AddressKind.Invalid
         if (payload.size != 21) return AddressKind.Invalid
         return if ((payload[0].toInt() and 0xff) in legacyVersions) AddressKind.LegacyBase58 else AddressKind.Invalid
+    }
+
+    private companion object {
+        const val PQ_VERSION = 2
+        const val PQ_PROGRAM_SIZE = 40
     }
 
     fun normalized(raw: String): String {

@@ -17,7 +17,7 @@ class PaymentUri(private val scheme: String, private val addresses: AddressCheck
         request.amountLep?.let { params += "amount=" + Amount.format(it) }
         request.label?.takeIf { it.isNotEmpty() }?.let { params += "label=" + encode(it) }
         request.message?.takeIf { it.isNotEmpty() }?.let { params += "message=" + encode(it) }
-        val address = if (addresses.classify(request.address) == AddressKind.Native) request.address.lowercase() else request.address
+        val address = if (addresses.classify(request.address).let { it == AddressKind.Native || it == AddressKind.PostQuantum }) request.address.lowercase() else request.address
         return "${scheme.lowercase()}:" + address + if (params.isEmpty()) "" else "?" + params.joinToString("&")
     }
 

@@ -984,4 +984,15 @@
     <string name="pq_err_seed">Bu cüzdanda geçerli bir PQ tohumu yok.</string>
     <string name="pq_seed_import_action">Geri yükle</string>
     <string name="pq_sent">Gönderildi: %1$s</string>
+    <string name="receive_pq">Kuantum sonrası adres (PQ)</string>
+    <string name="receive_pq_hint">Normal adres yerine kuantuma dayanıklı adres. Daha büyük ve daha yüksek ücretli.</string>
+    <string name="receive_pq_note">Bu adrese ödeme, ağ PQ çıktılarını etkinleştirdikten sonra mümkündür. Normal adresin varsayılan olarak kalır.</string>
+    <string name="send_pq_from">PQ bakiyesinden öde</string>
+    <string name="send_pq_from_hint">PQ adreslerinde kullanılabilir: %1$s %2$s. Hedef normal veya PQ adresi olabilir.</string>
+    <string name="send_pq_review_fee">Oran %1$s sat/vB. Nihai ücret gönderimden sonra belli olur, PQ imzaları daha büyüktür.</string>
+    <string name="send_recipient_pq">Kuantum sonrası adres tanındı: %1$s</string>
+    <string name="balance_normal">Normal: %1$s %2$s</string>
+    <string name="balance_pq">PQ: %1$s %2$s</string>
+    <string name="pq_restore_wallet">Cüzdan anahtarından PQ coinlerini bul</string>
+    <string name="pq_restore_wallet_hint">Cüzdan kelimelerden veya anahtardan geri yüklendikten sonra PQ coinlerinizi yeniden bulur. Yeniden tarama başlatır.</string>
 </resources>

@@ -19,10 +19,7 @@ class PqWallet(
     private val addresses: AddressCheck,
     private val walletName: String = WalletBootstrap.DEFAULT_WALLET,
 ) {
-    fun isPqAddress(raw: String): Boolean {
-        val decoded = Bech32.decode(addresses.normalized(raw)) ?: return false
-        return decoded.version == PQ_VERSION && decoded.program.size == PQ_PROGRAM_SIZE
-    }
+    fun isPqAddress(raw: String): Boolean = addresses.classify(raw) == AddressKind.PostQuantum
 
     fun balance(): PqBalance {
         val result = guard { rpc.call("listpqunspent", emptyList<Any?>(), walletName) as Map<*, *> }
@@ -40,7 +37,7 @@ class PqWallet(
     fun send(address: String, amountLep: Long, feeRate: BigDecimal?, subtractFee: Boolean, passphrase: String): PqSent {
         if (amountLep <= 0) throw PqException(PqFailure.InvalidAmount)
         when (addresses.classify(address)) {
-            AddressKind.Native -> Unit
+            AddressKind.Native, AddressKind.PostQuantum -> Unit
             is AddressKind.ForeignNetwork -> throw PqException(PqFailure.ForeignNetwork)
             else -> throw PqException(PqFailure.InvalidAddress)
         }
@@ -59,6 +56,18 @@ class PqWallet(
         if (!Regex("^[0-9a-fA-F]{64}$").matches(seedHex.trim())) throw PqException(PqFailure.NoSeed)
         unlocked(passphrase) {
             guard { rpc.call("importpqseed", listOf(seedHex.trim()), walletName) }
+            guard { rpc.call("rescanblockchain", emptyList<Any?>(), walletName) }
+        }
+    }
+
+    // the PQ seed follows from the wallet key: after a restore from the mnemonic or private key this finds the PQ coins again
+    fun restoreFromWalletKey(passphrase: String) {
+        unlocked(passphrase) {
+            try {
+                rpc.call("importpqseed", emptyList<Any?>(), walletName)
+            } catch (e: RpcException) {
+                if (e.message?.contains("already has a PQ seed") != true) throw PqException(map(e), e.message ?: "")
+            }
             guard { rpc.call("rescanblockchain", emptyList<Any?>(), walletName) }
         }
     }
@@ -108,8 +117,6 @@ class PqWallet(
     private fun lep(value: Any?): Long = BigDecimal(value.toString()).movePointRight(8).setScale(0, java.math.RoundingMode.HALF_UP).toLong()
 
     private companion object {
-        const val PQ_VERSION = 2
-        const val PQ_PROGRAM_SIZE = 40
         const val UNLOCK_SECONDS = 120
         const val WRONG_PASSPHRASE = -14
         const val WALLET_UNLOCK_NEEDED = -13

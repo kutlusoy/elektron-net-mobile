@@ -65,6 +65,9 @@ import org.elektronnet.mobile.wallet.EscrowRecord
 import org.elektronnet.mobile.wallet.FeeLevel
 import org.elektronnet.mobile.wallet.FeeOption
 import org.elektronnet.mobile.wallet.PreparedSend
+import org.elektronnet.mobile.wallet.PqException
+import org.elektronnet.mobile.wallet.PqFailure
+import org.elektronnet.mobile.ui.tools.pqFailureText
 import org.elektronnet.mobile.wallet.SendException
 import org.elektronnet.mobile.wallet.SendFailure
 import org.elektronnet.mobile.wallet.SendRequest
@@ -104,13 +107,17 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
     var selectedCoins by remember { mutableStateOf<List<org.elektronnet.mobile.wallet.Coin>>(emptyList()) }
     var pickCoins by remember { mutableStateOf(false) }
     var subtractFee by remember { mutableStateOf(false) }
+    // spend from the coins on post-quantum addresses, the node signs them with ML-DSA-44 or SLH-DSA
+    var fromPq by remember { mutableStateOf(false) }
+    var pqAvailable by remember { mutableStateOf(0L) }
+    var pqFailure by remember { mutableStateOf<Int?>(null) }
     var embed by remember { mutableStateOf(false) }
     var messageDraft by remember { mutableStateOf("") }
     var appliedMessage by remember { mutableStateOf<String?>(null) }
     val walletName = escrow?.walletName ?: NodeHost.activeWallet
 
     val resolved = SendInput.recipient(recipientText, NodeHost.paymentUri, org.elektronnet.mobile.wallet.AddressCheck(ChainConfig.isTestnet), ChainConfig.uriScheme)
-    val spendable = if (selectedCoins.isNotEmpty()) selectedCoins.sumOf { it.amountLep } else available ?: 0L
+    val spendable = if (fromPq) pqAvailable else if (selectedCoins.isNotEmpty()) selectedCoins.sumOf { it.amountLep } else available ?: 0L
     val fiat = org.elektronnet.mobile.ui.theme.FiatState.current
     var inFiat by remember { mutableStateOf(false) }
     val fiatInput = if (inFiat) fiat else null
@@ -135,6 +142,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
     LaunchedEffect(Unit) {
         available = withContext(Dispatchers.IO) { runCatching { NodeHost.sendEngine(walletName)?.spendableLep() }.getOrNull() }
         reused = withContext(Dispatchers.IO) { runCatching { NodeHost.sendEngine(walletName)?.reusedLep() }.getOrNull() } ?: 0L
+        pqAvailable = withContext(Dispatchers.IO) { runCatching { NodeHost.sendEngine(walletName)?.pqSpendableLep() }.getOrNull() } ?: 0L
     }
     LaunchedEffect(recipientText, resolved.address) {
         val isLink = recipientText.trim().startsWith(ChainConfig.uriScheme + ":", ignoreCase = true)
@@ -163,7 +171,28 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
         }
     }
 
+    fun sendPq() {
+        val pass = passphrase
+        val req = request()
+        val gross = if (max) pqAvailable else req.amountLep ?: return
+        failure = null; failureDetail = ""; pqFailure = null
+        step = Step.Working
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { (NodeHost.pqWallet() ?: throw PqException(PqFailure.NodeNotReady)).send(req.address, gross, req.feeRate, max || subtractFee, pass) }
+            }
+            passphrase = ""
+            result.onSuccess { txid = it.txid; step = Step.Done }
+            result.onFailure {
+                val f = (it as? PqException)?.failure ?: PqFailure.Unknown
+                pqFailure = pqFailureText(f)
+                step = if (f == PqFailure.WrongPassphrase) Step.Confirm else Step.Review
+            }
+        }
+    }
+
     fun send() {
+        if (fromPq) return sendPq()
         val ready = prepared ?: return
         val pass = passphrase
         failure = null
@@ -239,6 +268,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
             Text(if (escrow != null) escrow.name else stringResource(R.string.send_title), style = MaterialTheme.typography.titleLarge)
         }
         if (escrow != null && step != Step.Done) Hint(stringResource(R.string.escrow_send_from))
+        pqFailure?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         failure?.let { Text(stringResource(failureText(it)), color = MaterialTheme.colorScheme.error) }
         when (step) {
             Step.Recipient -> {
@@ -265,6 +295,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                             if (!it) {
                                 selectedCoins = emptyList()
                                 subtractFee = false
+                                fromPq = false
                                 custom = false
                                 psbtOnly = watchOnly
                                 psbtSign = !watchOnly
@@ -274,6 +305,15 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                     Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(stringResource(R.string.send_advanced))
                         Text(stringResource(R.string.send_advanced_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (advanced && escrow == null && !watchOnly && !offlineOnly && !psbtOnly && pqAvailable > 0) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = fromPq, onCheckedChange = { fromPq = it; selectedCoins = emptyList(); max = false })
+                        Column(modifier = Modifier.padding(start = 12.dp)) {
+                            Text(stringResource(R.string.send_pq_from))
+                            Text(stringResource(R.string.send_pq_from_hint, Amount.display(pqAvailable), Amount.unitSymbol()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 Button(
@@ -290,7 +330,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                         Text(stringResource(R.string.send_reused_hint, Amount.display(reused), Amount.unitSymbol()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (advanced) {
+                if (advanced && !fromPq) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { pickCoins = true }) { Text(stringResource(R.string.coinpick_action)) }
                         if (selectedCoins.isNotEmpty()) {
@@ -422,13 +462,22 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                         }
                     }
                     Button(
-                        onClick = ::prepare,
+                        onClick = { if (fromPq) { pqFailure = null; step = Step.Review } else prepare() },
                         enabled = !custom || customFee is FeeInput.Ok,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(R.string.send_review_action)) }
                 }
             }
             Step.Review -> {
+                if (fromPq) {
+                    val gross = if (max) pqAvailable else (amountState as? AmountState.Ok)?.lep ?: 0L
+                    Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
+                    ReviewLine(stringResource(R.string.send_review_to)) { Text(resolved.address.orEmpty(), fontFamily = ElektronMono, style = MaterialTheme.typography.bodySmall) }
+                    ReviewLine(stringResource(R.string.send_review_amount)) { Text(elek(gross), style = MaterialTheme.typography.titleLarge); FiatLine(gross) }
+                    Text(stringResource(R.string.send_pq_review_fee, request().feeRate.toPlainString()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Button(onClick = { step = Step.Confirm }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_send)) }
+                    return@Column
+                }
                 val review = prepared?.review
                 if (review != null) {
                     Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.headlineSmall)
@@ -521,6 +570,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
             Step.Confirm -> {
                 Text(stringResource(R.string.send_confirm_title), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.send_confirm_body))
+                if (fromPq) ((amountState as? AmountState.Ok)?.lep ?: pqAvailable.takeIf { max })?.let { Text(elek(it), style = MaterialTheme.typography.titleLarge); FiatLine(it) }
                 prepared?.review?.let { Text(elek(it.totalLep), style = MaterialTheme.typography.titleLarge); FiatLine(it.totalLep) }
                 prepared?.review?.message?.let { ReviewLine(stringResource(R.string.msg_confirm_label)) { Text(it) } }
                 SecretField(
@@ -562,7 +612,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                     OutlinedButton(onClick = { onDone(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_done_close)) }
                 } else {
                     Text(stringResource(R.string.send_done_title), style = MaterialTheme.typography.headlineSmall)
-                    prepared?.review?.let { Text(elek(it.amountLep)); FiatLine(it.amountLep) }
+                    (prepared?.review?.amountLep ?: if (fromPq) (if (max) pqAvailable else (amountState as? AmountState.Ok)?.lep) else null)?.let { Text(elek(it)); FiatLine(it) }
                     Button(onClick = { onDone(txid) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_view_tx)) }
                     OutlinedButton(onClick = { onDone(null) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_done_close)) }
                 }
@@ -600,6 +650,7 @@ private fun RecipientMessage(state: RecipientState, address: String?, legacyOk: 
                 Text(stringResource(R.string.send_recipient_legacy_use), modifier = Modifier.padding(start = 12.dp))
             }
         }
+        RecipientState.Pq -> Text(stringResource(R.string.send_recipient_pq, address?.let { it.take(8) + "…" + it.takeLast(6) }.orEmpty()))
         is RecipientState.Foreign -> Text(stringResource(R.string.send_recipient_foreign, state.hrp), color = MaterialTheme.colorScheme.error)
         RecipientState.Invalid -> Text(stringResource(R.string.send_recipient_invalid), color = MaterialTheme.colorScheme.error)
     }
