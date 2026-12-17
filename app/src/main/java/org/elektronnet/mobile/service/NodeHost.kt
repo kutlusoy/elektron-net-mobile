@@ -497,7 +497,17 @@ object NodeHost {
         )
     }
 
-    fun pqWallet(): org.elektronnet.mobile.wallet.PqWallet? = runningSupervisor()?.let { org.elektronnet.mobile.wallet.PqWallet(it.rpc.asWalletRpc(timeoutMs = 300_000), addressCheck, activeWallet) }
+    fun pqWallet(): org.elektronnet.mobile.wallet.PqWallet? {
+        val supervisor = runningSupervisor() ?: return null
+        val root = datadir ?: return null
+        val chain = Chain.fromBuildName(ChainConfig.chain)
+        return org.elektronnet.mobile.wallet.PqWallet(
+            supervisor.rpc.asWalletRpc(timeoutMs = 300_000),
+            addressCheck,
+            activeWallet,
+            removeWalletFiles = { name -> org.elektronnet.mobile.wallet.deleteWalletEverywhere(root, chain.subdir, name) },
+        )
+    }
 
     fun messageTools(): MessageTools? = runningSupervisor()?.let { MessageTools(it.rpc.asWalletRpc(), addressCheck, activeWallet) }
 

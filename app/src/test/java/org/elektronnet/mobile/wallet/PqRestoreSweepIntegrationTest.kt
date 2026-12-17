@@ -204,4 +204,31 @@ class PqRestoreSweepIntegrationTest {
         val pqGot = targetPq.balance().totalLep
         assertTrue("pq got $pqGot", pqGot > 290_000_000L && pqGot < 300_000_000L)
     }
+
+    // an early wallet used coin type 0, the app default is coin type 1 on testnet and 1370 on mainnet: both lead to the PQ coins
+    @Test
+    fun restoreFindsPqCoinsOfAnEarlyCoinTypeZeroWallet() = withNode(28992, emptyList()) { rpc ->
+        rpc.call("createwallet", linkedMapOf("wallet_name" to "miner"), null)
+        val miner = rpc.call("getnewaddress", emptyList<Any?>(), "miner").toString()
+        mine(rpc, 125, miner)
+        val master = Bip32.masterExtendedKey(Bip39.toSeed(phrase, ""), true)
+        rpc.call("createwallet", linkedMapOf("wallet_name" to "early", "blank" to true), null)
+        val requests = listOf(0, 1).map { chain ->
+            val d = "wpkh($master/84h/0h/0h/$chain/*)"
+            val sum = (rpc.call("getdescriptorinfo", listOf(d), null) as Map<*, *>)["checksum"].toString()
+            linkedMapOf<String, Any?>("desc" to "$d#$sum", "timestamp" to "now", "active" to true, "internal" to (chain == 1), "range" to listOf(0, 20))
+        }
+        rpc.call("importdescriptors", listOf(requests), "early")
+        rpc.call("importpqseed", emptyList<Any?>(), "early")
+        val early = PqWallet(rpc, check, "early")
+        rpc.call("sendtoaddress", linkedMapOf("address" to early.newAddress(""), "amount" to 3.0, "fee_rate" to 10), "miner")
+        mine(rpc, 1, miner)
+        assertEquals(300_000_000L, early.balance().totalLep)
+
+        WalletBootstrap(rpc, Bip39(loadWordlist()), testnet = true, legacy = true, removeWalletFiles = {}, walletName = "restored").recover(phrase, pass)
+        val restored = PqWallet(rpc, check, "restored")
+        restored.restoreFromWalletKey(pass)
+        assertEquals(300_000_000L, restored.balance().totalLep)
+        assertTrue(restored.send(miner, 100_000_000L, BigDecimal("5"), false, pass).txid.isNotEmpty())
+    }
 }

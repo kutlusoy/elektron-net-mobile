@@ -18,7 +18,10 @@ class PqWallet(
     private val rpc: WalletRpc,
     private val addresses: AddressCheck,
     private val walletName: String = WalletBootstrap.DEFAULT_WALLET,
+    removeWalletFiles: (String) -> Unit = {},
 ) {
+    private val sweep = PqSweep(rpc, addresses, removeWalletFiles)
+
     fun isPqAddress(raw: String): Boolean = addresses.classify(raw) == AddressKind.PostQuantum
 
     fun balance(): PqBalance {
@@ -60,11 +63,16 @@ class PqWallet(
         }
     }
 
-    // the PQ seed follows from the wallet key: after a restore from the mnemonic or private key this finds the PQ coins again
+    // the PQ seed follows from the wallet key: after a restore from the mnemonic or private key this finds the PQ coins again.
+    // Coin type 1370 is the default, early wallets used coin type 0, so the seed of the first receive chain that holds PQ coins is taken
     fun restoreFromWalletKey(passphrase: String) {
         unlocked(passphrase) {
+            val seeds = runCatching {
+                (rpc.call("listpqseeds", emptyList<Any?>(), walletName) as List<*>).map { (it as Map<*, *>)["seed"].toString() }
+            }.getOrDefault(emptyList())
+            val chosen = seeds.firstOrNull { runCatching { sweep.peek(it) }.getOrDefault(0L) > 0 } ?: seeds.firstOrNull()
             try {
-                rpc.call("importpqseed", emptyList<Any?>(), walletName)
+                rpc.call("importpqseed", if (chosen == null) emptyList<Any?>() else listOf(chosen), walletName)
             } catch (e: RpcException) {
                 if (e.message?.contains("already has a PQ seed") != true) throw PqException(map(e), e.message ?: "")
             }
