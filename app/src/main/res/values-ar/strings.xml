@@ -435,7 +435,6 @@
     <string name="sweep_found">تم العثور على %1$s %2$s في %3$d مخرجات.</string>
     <string name="sweep_to_pq">الإرسال إلى عنوان PQ</string>
     <string name="sweep_to_pq_hint">متوقف: عنوان عادي لمحفظتك (be1q). مفعّل: عنوان PQ لمحفظتك.</string>
-    <string name="sweep_found_pq">عملات PQ خلف المفتاح: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">عنوان PQ جديد لمحفظتك</string>
     <string name="sweep_to_wallet">عنوان جديد في محفظتك</string>
     <string name="sweep_action">نقل العملات إلى محفظتي</string>

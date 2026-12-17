@@ -435,7 +435,6 @@
     <string name="sweep_found">Trovati %1$s %2$s in %3$d output.</string>
     <string name="sweep_to_pq">Invia a un indirizzo PQ</string>
     <string name="sweep_to_pq_hint">Disattivato: un indirizzo normale del tuo portafoglio (be1q). Attivato: un indirizzo PQ del tuo portafoglio.</string>
-    <string name="sweep_found_pq">Monete PQ dietro la chiave: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Un nuovo indirizzo PQ del tuo portafoglio</string>
     <string name="sweep_to_wallet">Un nuovo indirizzo del tuo wallet</string>
     <string name="sweep_action">Sposta i coin nel mio wallet</string>

@@ -13,7 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
-// PQ restore on a node that has really pruned old blocks, and sweeping a PQ seed, against a real regtest node
+// PQ seed from the master key, restore on a node that has really pruned old blocks, and key sweeps, against a real regtest node
 class PqRestoreSweepIntegrationTest {
     private val pass = "correct horse battery"
     private val phrase = Bip39.parse("legal winner thank year wave sausage worth useful legal winner thank yellow")
@@ -99,115 +99,92 @@ class PqRestoreSweepIntegrationTest {
         assertTrue(restored.balance().totalLep < expected - 100_000_000L + 1)
     }
 
-    @Test
-    fun sweepsAPqSeedIntoOtherWallets() = withNode(28972, emptyList()) { rpc ->
-        WalletBootstrap(rpc, Bip39(loadWordlist()), testnet = true, legacy = true, removeWalletFiles = {}).create(phrase, pass)
-        rpc.call("createwallet", linkedMapOf("wallet_name" to "miner"), null)
-        val miner = rpc.call("getnewaddress", emptyList<Any?>(), "miner").toString()
-        mine(rpc, 125, miner)
-        val source = PqWallet(rpc, check, WalletBootstrap.DEFAULT_WALLET)
-        val a1 = source.newAddress(pass)
-        val a2 = source.newAddress(pass)
-        rpc.call("sendtoaddress", linkedMapOf("address" to a1, "amount" to 2.0, "fee_rate" to 10), "miner")
-        rpc.call("sendtoaddress", linkedMapOf("address" to a2, "amount" to 3.0, "fee_rate" to 10), "miner")
-        mine(rpc, 1, miner)
-        assertEquals(500_000_000L, source.balance().totalLep)
-        val seed = source.exportSeed(pass)
-        val removed = mutableListOf<String>()
-        val sweeper = PqSweep(rpc, check, { removed += it })
+    private fun hmac(algorithm: String, key: ByteArray, data: ByteArray): ByteArray =
+        javax.crypto.Mac.getInstance(algorithm).apply { init(javax.crypto.spec.SecretKeySpec(key, algorithm)) }.doFinal(data)
 
-        // wrong seed finds nothing and leaves no wallet behind
-        try {
-            sweeper.sweep("11".repeat(32), miner, null)
-            fail("nothing to sweep")
-        } catch (e: PqException) {
-            assertEquals(PqFailure.InsufficientFunds, e.failure)
+    // independent derivation of the PQ seed: HMAC-SHA256 over the hardened child m/2'/0' of the BIP32 master key
+    private fun pqSeedOf(bip32Seed: ByteArray): String {
+        val order = java.math.BigInteger("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141", 16)
+        val m = hmac("HmacSHA512", "Bitcoin seed".toByteArray(), bip32Seed)
+        var key = java.math.BigInteger(1, m.copyOfRange(0, 32))
+        var chain = m.copyOfRange(32, 64)
+        for (index in longArrayOf(0x80000002L, 0x80000000L)) {
+            val k = key.toByteArray().let { if (it.size > 32) it.copyOfRange(it.size - 32, it.size) else ByteArray(32 - it.size) + it }
+            val i = hmac("HmacSHA512", chain, byteArrayOf(0) + k + java.nio.ByteBuffer.allocate(4).putInt(index.toInt()).array())
+            key = java.math.BigInteger(1, i.copyOfRange(0, 32)).add(key).mod(order)
+            chain = i.copyOfRange(32, 64)
         }
-        assertTrue((rpc.call("listwallets", emptyList<Any?>(), null) as List<*>).none { it.toString().startsWith("pq-sweep") })
-
-        // sweep to a PQ address of another wallet
-        rpc.call("createwallet", linkedMapOf("wallet_name" to "other"), null)
-        val other = PqWallet(rpc, check, "other")
-        val target = other.newAddress("")
-        val sent = sweeper.sweep(seed, target, BigDecimal("5"))
-        mine(rpc, 1, miner)
-        assertEquals(0L, source.balance().totalLep)
-        assertEquals(500_000_000L - sent.feeLep, other.balance().totalLep)
-        assertTrue((rpc.call("listwallets", emptyList<Any?>(), null) as List<*>).none { it.toString().startsWith("pq-sweep") })
-        assertTrue(removed.isNotEmpty() && removed.all { it.startsWith("pq-sweep") })
-
-        // a seed that has been swept leaves nothing a second time
-        try {
-            sweeper.sweep(seed, miner, null)
-            fail("already swept")
-        } catch (e: PqException) {
-            assertEquals(PqFailure.InsufficientFunds, e.failure)
-        }
-
-        // sweep from the other wallet's seed to a normal address
-        val before = BigDecimal(rpc.call("getbalance", emptyList<Any?>(), "miner").toString()).movePointRight(8).toLong()
-        val back = sweeper.sweep(other.exportSeed(""), miner, null)
-        mine(rpc, 1, miner)
-        assertEquals(0L, other.balance().totalLep)
-        assertTrue(back.feeLep > 0)
-        val after = BigDecimal(rpc.call("getbalance", emptyList<Any?>(), "miner").toString()).movePointRight(8).toLong()
-        assertTrue(after > before)
+        val k = key.toByteArray().let { if (it.size > 32) it.copyOfRange(it.size - 32, it.size) else ByteArray(32 - it.size) + it }
+        return hmac("HmacSHA256", "ElektronNet/DOA-PQ/v2/master-key".toByteArray(), k).joinToString("") { "%02x".format(it) }
     }
 
+    private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+    // deterministic vectors, the same as in test/functional/wallet_pq_vectors.py of the node
     @Test
-    fun seedFollowsFromTheKey() {
-        assertEquals("6946e85a3be1c22ed90d908add1684af19cce67b2db06e11c379d0528fc05896", PqSweep.seedFromKey(ByteArray(32) { 0x11 }))
+    fun seedVectors() {
+        assertEquals("563e43b5893553fdfc27b9197356ccf7b8d4ce393f2cf8bc85250dab0a6ca494", pqSeedOf(hex("000102030405060708090a0b0c0d0e0f")))
+        assertEquals(
+            "dd82e34a894d6ba30ee53cf5b9f00dfa57587d3f001ac7638e417542afb17016",
+            pqSeedOf(hex("fffcf9f6f3f0edeae7e4e1dedbd8d5d2cfccc9c6c3c0bdbab7b4b1aeaba8a5a29f9c999693908d8a8784817e7b7875726f6c696663605d5a5754514e4b484542")),
+        )
     }
 
-    // one private key leads to its classic coins and to the PQ coins of the seed that follows from it
+    // the node wallet created from the recovery phrase (with and without the BIP 39 passphrase) holds the seed of the master key
     @Test
-    fun sweepsAKeyWithClassicAndPqCoins() = withNode(28982, emptyList()) { rpc ->
+    fun walletSeedFollowsFromThePhrase() = withNode(28972, emptyList()) { rpc ->
+        for ((name, extra) in listOf("plain" to "", "extra" to "TREZOR")) {
+            WalletBootstrap(rpc, Bip39(loadWordlist()), testnet = true, legacy = true, removeWalletFiles = {}, walletName = name).create(phrase, pass, extra)
+            val wallet = PqWallet(rpc, check, name)
+            wallet.newAddress(pass)
+            assertEquals(pqSeedOf(Bip39.toSeed(phrase, extra)), wallet.exportSeed(pass))
+        }
+        assertTrue(pqSeedOf(Bip39.toSeed(phrase, "")) != pqSeedOf(Bip39.toSeed(phrase, "TREZOR")))
+    }
+
+    // a single private key has no master key: the sweep takes its classic coins, to a normal or to a PQ address, and leaves PQ coins alone
+    @Test
+    fun sweepsAKeyToANormalAndToAPqAddress() = withNode(28982, emptyList()) { rpc ->
         rpc.call("createwallet", linkedMapOf("wallet_name" to "miner"), null)
         val miner = rpc.call("getnewaddress", emptyList<Any?>(), "miner").toString()
         mine(rpc, 125, miner)
         val key = ByteArray(32) { 0x22 }
         val wif = Base58.encodeChecked(byteArrayOf(0xef.toByte()) + key + byteArrayOf(1))
-        val checksummed = (rpc.call("getdescriptorinfo", listOf("wpkh($wif)"), null) as Map<*, *>)
-        val classic = (rpc.call("deriveaddresses", listOf(checksummed["descriptor"].toString()), null) as List<*>).first().toString()
-        val seed = PqSweep.seedFromKey(key)
-        rpc.call("createwallet", linkedMapOf("wallet_name" to "holder", "blank" to true), null)
+        val info = (rpc.call("getdescriptorinfo", listOf("wpkh($wif)"), null) as Map<*, *>)
+        val classic = (rpc.call("deriveaddresses", listOf(info["descriptor"].toString()), null) as List<*>).first().toString()
+        WalletBootstrap(rpc, Bip39(loadWordlist()), testnet = true, legacy = true, removeWalletFiles = {}, walletName = "holder").create(phrase, pass)
         val holder = PqWallet(rpc, check, "holder")
-        holder.importSeed(seed, "")
         rpc.call("sendtoaddress", linkedMapOf("address" to classic, "amount" to 1.0, "fee_rate" to 10), "miner")
-        rpc.call("sendtoaddress", linkedMapOf("address" to holder.newAddress(""), "amount" to 2.0, "fee_rate" to 10), "miner")
+        rpc.call("sendtoaddress", linkedMapOf("address" to holder.newAddress(pass), "amount" to 2.0, "fee_rate" to 10), "miner")
         mine(rpc, 1, miner)
         val engine = SweepEngine(rpc, testnet = true, addresses = check)
         val scan = engine.scan(engine.parseKeys(wif))
         assertEquals(100_000_000L, scan.totalLep)
-        assertEquals(200_000_000L, scan.pqLep)
 
         rpc.call("createwallet", linkedMapOf("wallet_name" to "target"), null)
         val normal = rpc.call("getnewaddress", emptyList<Any?>(), "target").toString()
-        val plan = engine.plan(scan, normal, BigDecimal("5"))
-        val ids = engine.broadcastAll(plan)
-        assertEquals(2, ids.size)
+        engine.broadcast(engine.plan(scan, normal, BigDecimal("5")))
         mine(rpc, 1, miner)
         val got = BigDecimal(rpc.call("getbalance", emptyList<Any?>(), "target").toString()).movePointRight(8).toLong()
-        assertTrue("got $got", got > 290_000_000L && got < 300_000_000L)
-        assertEquals(0L, holder.balance().totalLep)
+        assertTrue("got $got", got > 99_000_000L && got < 100_000_000L)
+        assertEquals(200_000_000L, holder.balance().totalLep)
 
-        // the same sweep to a PQ address of the target wallet
-        holder.newAddress("").let { rpc.call("sendtoaddress", linkedMapOf("address" to classic, "amount" to 1.0, "fee_rate" to 10), "miner") }
-        rpc.call("sendtoaddress", linkedMapOf("address" to holder.newAddress(""), "amount" to 2.0, "fee_rate" to 10), "miner")
+        // the same key again to a PQ address of the target wallet
+        rpc.call("sendtoaddress", linkedMapOf("address" to classic, "amount" to 1.0, "fee_rate" to 10), "miner")
         mine(rpc, 1, miner)
+        rpc.call("importpqseed", listOf("11".repeat(32)), "target")
         val targetPq = PqWallet(rpc, check, "target")
-        val pqDest = targetPq.newAddress("")
-        val scan2 = engine.scan(engine.parseKeys(wif))
-        val plan2 = engine.plan(scan2, pqDest, BigDecimal("5"))
-        assertEquals(2, engine.broadcastAll(plan2).size)
+        val plan = engine.plan(engine.scan(engine.parseKeys(wif)), targetPq.newAddress(""), BigDecimal("5"))
+        engine.broadcast(plan)
         mine(rpc, 1, miner)
         val pqGot = targetPq.balance().totalLep
-        assertTrue("pq got $pqGot", pqGot > 290_000_000L && pqGot < 300_000_000L)
+        assertTrue("pq got $pqGot", pqGot > 99_000_000L && pqGot < 100_000_000L)
+        assertEquals(200_000_000L, holder.balance().totalLep)
     }
 
-    // an early wallet used coin type 0, the app default is coin type 1 on testnet and 1370 on mainnet: both lead to the PQ coins
+    // the seed does not depend on the coin type of the classical descriptors: an early wallet on coin type 0 and the app wallet agree
     @Test
-    fun restoreFindsPqCoinsOfAnEarlyCoinTypeZeroWallet() = withNode(28992, emptyList()) { rpc ->
+    fun seedIsIndependentOfTheCoinType() = withNode(28992, emptyList()) { rpc ->
         rpc.call("createwallet", linkedMapOf("wallet_name" to "miner"), null)
         val miner = rpc.call("getnewaddress", emptyList<Any?>(), "miner").toString()
         mine(rpc, 125, miner)
@@ -224,11 +201,13 @@ class PqRestoreSweepIntegrationTest {
         rpc.call("sendtoaddress", linkedMapOf("address" to early.newAddress(""), "amount" to 3.0, "fee_rate" to 10), "miner")
         mine(rpc, 1, miner)
         assertEquals(300_000_000L, early.balance().totalLep)
+        assertEquals(pqSeedOf(Bip39.toSeed(phrase, "")), early.exportSeed(""))
 
         WalletBootstrap(rpc, Bip39(loadWordlist()), testnet = true, legacy = true, removeWalletFiles = {}, walletName = "restored").recover(phrase, pass)
         val restored = PqWallet(rpc, check, "restored")
         restored.restoreFromWalletKey(pass)
         assertEquals(300_000_000L, restored.balance().totalLep)
+        assertEquals(early.exportSeed(""), restored.exportSeed(pass))
         assertTrue(restored.send(miner, 100_000_000L, BigDecimal("5"), false, pass).txid.isNotEmpty())
     }
 }

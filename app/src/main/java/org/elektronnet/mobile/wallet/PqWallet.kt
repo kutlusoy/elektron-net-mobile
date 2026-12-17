@@ -18,10 +18,7 @@ class PqWallet(
     private val rpc: WalletRpc,
     private val addresses: AddressCheck,
     private val walletName: String = WalletBootstrap.DEFAULT_WALLET,
-    removeWalletFiles: (String) -> Unit = {},
 ) {
-    private val sweep = PqSweep(rpc, addresses, removeWalletFiles)
-
     fun isPqAddress(raw: String): Boolean = addresses.classify(raw) == AddressKind.PostQuantum
 
     fun balance(): PqBalance {
@@ -63,16 +60,12 @@ class PqWallet(
         }
     }
 
-    // the PQ seed follows from the wallet key: after a restore from the mnemonic or private key this finds the PQ coins again.
-    // Coin type 1370 is the default, early wallets used coin type 0, so the seed of the first receive chain that holds PQ coins is taken
+    // the PQ seed follows from the master key (a hardened child at m/2'/0'): after a restore from the recovery phrase or the master key
+    // this finds the PQ coins again. A wallet without a master key has no derived seed and needs an explicit one (importSeed).
     fun restoreFromWalletKey(passphrase: String) {
         unlocked(passphrase) {
-            val seeds = runCatching {
-                (rpc.call("listpqseeds", emptyList<Any?>(), walletName) as List<*>).map { (it as Map<*, *>)["seed"].toString() }
-            }.getOrDefault(emptyList())
-            val chosen = seeds.firstOrNull { runCatching { sweep.peek(it) }.getOrDefault(0L) > 0 } ?: seeds.firstOrNull()
             try {
-                rpc.call("importpqseed", if (chosen == null) emptyList<Any?>() else listOf(chosen), walletName)
+                rpc.call("importpqseed", emptyList<Any?>(), walletName)
             } catch (e: RpcException) {
                 if (e.message?.contains("already has a PQ seed") != true) throw PqException(map(e), e.message ?: "")
             }
@@ -81,8 +74,6 @@ class PqWallet(
     }
 
     // a pruned node cannot rescan old blocks: importpqseed has then already credited the coins from the UTXO set
-    internal fun rescanAfterImport() = rescan()
-
     private fun rescan() {
         try {
             guard { rpc.call("rescanblockchain", emptyList<Any?>(), walletName) }
@@ -128,7 +119,7 @@ class PqWallet(
         e.inWarmup -> PqFailure.NodeNotReady
         e.message?.contains("not active yet") == true -> PqFailure.NotActive
         e.message?.contains("Insufficient PQ funds") == true -> PqFailure.InsufficientFunds
-        e.message?.contains("no PQ seed") == true -> PqFailure.NoSeed
+        e.message?.contains("no PQ seed") == true || e.message?.contains("no master key") == true -> PqFailure.NoSeed
         e.code == WALLET_UNLOCK_NEEDED -> PqFailure.WrongPassphrase
         else -> PqFailure.Rejected
     }

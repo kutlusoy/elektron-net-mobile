@@ -435,7 +435,6 @@
     <string name="sweep_found">Найдено %1$s %2$s в выходах: %3$d.</string>
     <string name="sweep_to_pq">Отправить на PQ-адрес</string>
     <string name="sweep_to_pq_hint">Выкл.: обычный адрес вашего кошелька (be1q). Вкл.: PQ-адрес вашего кошелька.</string>
-    <string name="sweep_found_pq">PQ-монеты за этим ключом: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Новый PQ-адрес вашего кошелька</string>
     <string name="sweep_to_wallet">Новый адрес вашего кошелька</string>
     <string name="sweep_action">Перенести монеты в мой кошелёк</string>

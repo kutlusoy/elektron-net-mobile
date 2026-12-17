@@ -435,7 +435,6 @@
     <string name="sweep_found">%1$s %2$s in %3$d Outputs gefunden.</string>
     <string name="sweep_to_pq">An eine PQ-Adresse senden</string>
     <string name="sweep_to_pq_hint">Aus: eine normale Adresse deiner Wallet (be1q). An: eine PQ-Adresse deiner Wallet.</string>
-    <string name="sweep_found_pq">PQ-Coins hinter dem Key: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Eine neue PQ-Adresse deiner Wallet</string>
     <string name="sweep_to_wallet">Eine neue Adresse deiner Wallet</string>
     <string name="sweep_action">Coins in meine Wallet verschieben</string>
@@ -997,6 +996,6 @@
     <string name="send_recipient_pq">PQ-Adresse erkannt: %1$s</string>
     <string name="balance_normal">Normal: %1$s %2$s</string>
     <string name="balance_pq">PQ: %1$s %2$s</string>
-    <string name="pq_restore_wallet">PQ-Coins aus Wallet-Schlüssel suchen</string>
-    <string name="pq_restore_wallet_hint">Nach der Wiederherstellung der Wallet aus Wörtern oder Schlüssel findet dies deine PQ-Coins wieder. Startet einen Rescan.</string>
+    <string name="pq_restore_wallet">PQ-Coins aus den Wiederherstellungswörtern finden</string>
+    <string name="pq_restore_wallet_hint">Nach der Wiederherstellung der Wallet aus den Wiederherstellungswörtern findet dies deine PQ-Coins wieder. Eine Wallet ohne Wörter braucht den PQ-Seed. Startet einen Rescan.</string>
 </resources>

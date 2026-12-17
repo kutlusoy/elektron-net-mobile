@@ -435,7 +435,6 @@
     <string name="sweep_found">在 %3$d 个输出中找到 %1$s %2$s。</string>
     <string name="sweep_to_pq">发送到 PQ 地址</string>
     <string name="sweep_to_pq_hint">关闭：钱包的普通地址 (be1q)。开启：钱包的 PQ 地址。</string>
-    <string name="sweep_found_pq">该密钥对应的 PQ 币：%1$s %2$s</string>
     <string name="sweep_to_wallet_pq">钱包的新 PQ 地址</string>
     <string name="sweep_to_wallet">您钱包的新地址</string>
     <string name="sweep_action">将币转入我的钱包</string>

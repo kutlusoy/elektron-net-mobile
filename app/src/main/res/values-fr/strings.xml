@@ -435,7 +435,6 @@
     <string name="sweep_found">%1$s %2$s trouvés dans %3$d sorties.</string>
     <string name="sweep_to_pq">Envoyer vers une adresse PQ</string>
     <string name="sweep_to_pq_hint">Désactivé : une adresse normale de votre portefeuille (be1q). Activé : une adresse PQ de votre portefeuille.</string>
-    <string name="sweep_found_pq">Pièces PQ derrière la clé : %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Une nouvelle adresse PQ de votre portefeuille</string>
     <string name="sweep_to_wallet">Une nouvelle adresse de votre portefeuille</string>
     <string name="sweep_action">Déplacer les pièces vers mon portefeuille</string>

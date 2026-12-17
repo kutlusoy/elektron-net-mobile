@@ -435,7 +435,6 @@
     <string name="sweep_found">%3$d आउटपुट में %1$s %2$s मिले।</string>
     <string name="sweep_to_pq">PQ पते पर भेजें</string>
     <string name="sweep_to_pq_hint">बंद: आपके वॉलेट का सामान्य पता (be1q)। चालू: आपके वॉलेट का PQ पता।</string>
-    <string name="sweep_found_pq">कुंजी के पीछे PQ सिक्के: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">आपके वॉलेट का नया PQ पता</string>
     <string name="sweep_to_wallet">आपके वॉलेट का नया पता</string>
     <string name="sweep_action">कॉइन मेरे वॉलेट में लाएँ</string>

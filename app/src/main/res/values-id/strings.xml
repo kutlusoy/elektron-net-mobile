@@ -435,7 +435,6 @@
     <string name="sweep_found">Ditemukan %1$s %2$s dalam %3$d output.</string>
     <string name="sweep_to_pq">Kirim ke alamat PQ</string>
     <string name="sweep_to_pq_hint">Mati: alamat normal dompet Anda (be1q). Hidup: alamat PQ dompet Anda.</string>
-    <string name="sweep_found_pq">Koin PQ di balik kunci: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Alamat PQ baru milik dompet Anda</string>
     <string name="sweep_to_wallet">Alamat baru dompet Anda</string>
     <string name="sweep_action">Pindahkan koin ke dompet saya</string>

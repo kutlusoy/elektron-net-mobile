@@ -435,7 +435,6 @@
     <string name="sweep_found">출력 %3$d개에서 %1$s %2$s을(를) 찾았습니다.</string>
     <string name="sweep_to_pq">PQ 주소로 보내기</string>
     <string name="sweep_to_pq_hint">끔: 지갑의 일반 주소(be1q). 켬: 지갑의 PQ 주소.</string>
-    <string name="sweep_found_pq">키에 연결된 PQ 코인: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">지갑의 새 PQ 주소</string>
     <string name="sweep_to_wallet">내 지갑의 새 주소</string>
     <string name="sweep_action">내 지갑으로 코인 옮기기</string>

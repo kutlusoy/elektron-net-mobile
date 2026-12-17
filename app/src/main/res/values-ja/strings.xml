@@ -435,7 +435,6 @@
     <string name="sweep_found">%3$d件のアウトプットで%1$s %2$sが見つかりました。</string>
     <string name="sweep_to_pq">PQアドレスへ送る</string>
     <string name="sweep_to_pq_hint">オフ: ウォレットの通常アドレス (be1q)。オン: ウォレットのPQアドレス。</string>
-    <string name="sweep_found_pq">キーに紐づくPQコイン: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">ウォレットの新しいPQアドレス</string>
     <string name="sweep_to_wallet">自分のウォレットの新しいアドレス</string>
     <string name="sweep_action">コインを自分のウォレットに移動</string>

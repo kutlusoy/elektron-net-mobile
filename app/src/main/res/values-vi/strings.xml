@@ -435,7 +435,6 @@
     <string name="sweep_found">Tìm thấy %1$s %2$s trong %3$d đầu ra.</string>
     <string name="sweep_to_pq">Gửi đến địa chỉ PQ</string>
     <string name="sweep_to_pq_hint">Tắt: địa chỉ thường của ví (be1q). Bật: địa chỉ PQ của ví.</string>
-    <string name="sweep_found_pq">Đồng PQ đằng sau khóa: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Một địa chỉ PQ mới của ví</string>
     <string name="sweep_to_wallet">Một địa chỉ mới của ví bạn</string>
     <string name="sweep_action">Chuyển coin vào ví của tôi</string>

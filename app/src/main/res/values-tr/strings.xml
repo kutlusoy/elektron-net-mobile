@@ -435,7 +435,6 @@
     <string name="sweep_found">%3$d çıktıda %1$s %2$s bulundu.</string>
     <string name="sweep_to_pq">PQ adresine gönder</string>
     <string name="sweep_to_pq_hint">Kapalı: cüzdanınızın normal adresi (be1q). Açık: cüzdanınızın PQ adresi.</string>
-    <string name="sweep_found_pq">Anahtarın ardındaki PQ paraları: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Cüzdanınızın yeni bir PQ adresi</string>
     <string name="sweep_to_wallet">Cüzdanınızın yeni bir adresi</string>
     <string name="sweep_action">Paraları cüzdanıma taşı</string>

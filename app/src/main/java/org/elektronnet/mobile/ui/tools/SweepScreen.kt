@@ -57,7 +57,7 @@ fun SweepScreen(onBack: () -> Unit) {
     var scan by remember { mutableStateOf<SweepScan?>(null) }
     var plan by remember { mutableStateOf<SweepPlan?>(null) }
     var error by remember { mutableStateOf<Int?>(null) }
-    var txid by remember { mutableStateOf<List<String>>(emptyList()) }
+    var txid by remember { mutableStateOf("") }
     var toPq by remember { mutableStateOf(false) }
     var passphrase by remember { mutableStateOf("") }
     val synced = NodeHost.latest?.headline is Headline.Synchronized
@@ -135,8 +135,7 @@ fun SweepScreen(onBack: () -> Unit) {
             Phase.Found -> {
                 val s = scan
                 if (s != null) {
-                    if (s.utxos.isNotEmpty()) Text(stringResource(R.string.sweep_found, Amount.display(s.totalLep), Amount.unitSymbol(), s.utxos.size), style = MaterialTheme.typography.titleMedium)
-                    if (s.pq.isNotEmpty()) Text(stringResource(R.string.sweep_found_pq, Amount.display(s.pqLep), Amount.unitSymbol()), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.sweep_found, Amount.display(s.totalLep), Amount.unitSymbol(), s.utxos.size), style = MaterialTheme.typography.titleMedium)
                     if (toPq) {
                         SecretField(
                             value = passphrase,
@@ -180,7 +179,7 @@ fun SweepScreen(onBack: () -> Unit) {
                 if (p != null) {
                     Text(stringResource(R.string.send_review_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(if (toPq) R.string.sweep_to_wallet_pq else R.string.sweep_to_wallet), fontFamily = ElektronMono)
-                    Text(stringResource(R.string.send_review_amount) + ": " + Amount.display(p.amountLep + p.scan.pqLep) + " " + Amount.unitSymbol())
+                    Text(stringResource(R.string.send_review_amount) + ": " + Amount.display(p.amountLep) + " " + Amount.unitSymbol())
                     Text(stringResource(R.string.tx_fee) + ": " + Amount.display(p.feeLep) + " " + Amount.unitSymbol() + "  (" + stringResource(R.string.send_fee_rate, p.feeRate.toPlainString()) + ")")
                     Button(
                         modifier = Modifier.fillMaxWidth(),
@@ -189,7 +188,7 @@ fun SweepScreen(onBack: () -> Unit) {
                             phase = Phase.Working
                             scope.launch {
                                 val result = withContext(Dispatchers.IO) {
-                                    runCatching { (NodeHost.sweepEngine() ?: throw SweepException(SweepFailure.NodeNotReady)).broadcastAll(p) }
+                                    runCatching { (NodeHost.sweepEngine() ?: throw SweepException(SweepFailure.NodeNotReady)).broadcast(p) }
                                 }
                                 keysText = ""
                                 result.onSuccess { txid = it; phase = Phase.Done }
@@ -205,7 +204,7 @@ fun SweepScreen(onBack: () -> Unit) {
             }
             Phase.Done -> {
                 Text(stringResource(R.string.sweep_done), style = MaterialTheme.typography.titleMedium)
-                txid.forEach { Text(it, fontFamily = ElektronMono) }
+                Text(txid, fontFamily = ElektronMono)
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.send_done_close)) }
             }
         }

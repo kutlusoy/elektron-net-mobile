@@ -435,7 +435,6 @@
     <string name="sweep_found">Se encontraron %1$s %2$s en %3$d salidas.</string>
     <string name="sweep_to_pq">Enviar a una dirección PQ</string>
     <string name="sweep_to_pq_hint">Desactivado: una dirección normal de tu cartera (be1q). Activado: una dirección PQ de tu cartera.</string>
-    <string name="sweep_found_pq">Monedas PQ detrás de la clave: %1$s %2$s</string>
     <string name="sweep_to_wallet_pq">Una dirección PQ nueva de tu cartera</string>
     <string name="sweep_to_wallet">Una dirección nueva de tu monedero</string>
     <string name="sweep_action">Mover monedas a mi monedero</string>

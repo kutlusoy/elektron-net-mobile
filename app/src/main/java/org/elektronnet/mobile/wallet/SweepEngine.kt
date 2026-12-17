@@ -14,12 +14,8 @@ data class SweepKey(val wif: String, val compressed: Boolean, val types: List<Sw
 
 data class SweepUtxo(val txid: String, val vout: Int, val amountLep: Long, val scriptPubKey: String, val type: SweepType, val key: SweepKey, val redeemScript: String?)
 
-// PQ coins behind the PQ seed that follows from a key
-data class PqFound(val key: SweepKey, val seed: String, val amountLep: Long)
-
-data class SweepScan(val keys: List<SweepKey>, val utxos: List<SweepUtxo>, val pq: List<PqFound> = emptyList()) {
+data class SweepScan(val keys: List<SweepKey>, val utxos: List<SweepUtxo>) {
     val totalLep: Long get() = utxos.sumOf { it.amountLep }
-    val pqLep: Long get() = pq.sumOf { it.amountLep }
 }
 
 data class SweepPlan(val unsignedHex: String, val scan: SweepScan, val destination: String, val amountLep: Long, val feeLep: Long, val feeRate: BigDecimal)
@@ -32,10 +28,7 @@ class SweepEngine(
     private val rpc: WalletRpc,
     private val testnet: Boolean,
     private val addresses: AddressCheck,
-    private val removeWalletFiles: (String) -> Unit = {},
 ) {
-    private val pqSweep = PqSweep(rpc, addresses, removeWalletFiles)
-
     private val secretVersion = if (testnet) 0xef else 0x80
 
     fun parseKeys(text: String): List<SweepKey> {
@@ -74,13 +67,8 @@ class SweepEngine(
             val owner = scripts[spk] ?: return@mapNotNull null
             SweepUtxo(u["txid"].toString(), (u["vout"] as Number).toInt(), WalletReader.lep(u["amount"]), spk, owner.type, owner.key, owner.redeemScript)
         }
-        val pq = keys.mapNotNull { key ->
-            val seed = PqSweep.seedFromKey(Base58.decodeChecked(key.wif)!!.copyOfRange(1, 33))
-            val amount = runCatching { pqSweep.peek(seed) }.getOrDefault(0L)
-            if (amount > 0) PqFound(key, seed, amount) else null
-        }
-        if (utxos.isEmpty() && pq.isEmpty()) throw SweepException(SweepFailure.NothingFound)
-        return SweepScan(keys, utxos, pq)
+        if (utxos.isEmpty()) throw SweepException(SweepFailure.NothingFound)
+        return SweepScan(keys, utxos)
     }
 
     fun abortScan() {
@@ -91,7 +79,6 @@ class SweepEngine(
         val kind = addresses.classify(destination)
         if (kind != AddressKind.Native && kind != AddressKind.PostQuantum) throw SweepException(SweepFailure.InvalidDestination)
         val address = addresses.normalized(destination)
-        if (scan.utxos.isEmpty()) return SweepPlan("", scan, address, 0L, 0L, feeRate)
         val vsize = BASE_VSIZE + (if (kind == AddressKind.PostQuantum) PQ_OUTPUT_VSIZE else OUTPUT_VSIZE) + scan.utxos.sumOf { inputVsize(it) }
         val fee = feeRate.multiply(BigDecimal(vsize)).setScale(0, RoundingMode.UP).toLong()
         val amount = scan.totalLep - fee
@@ -105,20 +92,6 @@ class SweepEngine(
             ).toString()
         }
         return SweepPlan(raw, scan, address, amount, fee, feeRate)
-    }
-
-    // sends the sweep of the classic coins and then one sweep per PQ seed, all to the destination of the plan
-    fun broadcastAll(plan: SweepPlan): List<String> {
-        val ids = mutableListOf<String>()
-        if (plan.unsignedHex.isNotEmpty()) ids += broadcast(plan)
-        for (found in plan.scan.pq) {
-            try {
-                ids += pqSweep.sweep(found.seed, plan.destination, plan.feeRate).txid
-            } catch (e: PqException) {
-                throw SweepException(SweepFailure.Rejected, e.message ?: "")
-            }
-        }
-        return ids
     }
 
     fun broadcast(plan: SweepPlan): String {
