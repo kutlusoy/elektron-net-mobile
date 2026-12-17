@@ -56,12 +56,7 @@ class PqWallet(
         if (!Regex("^[0-9a-fA-F]{64}$").matches(seedHex.trim())) throw PqException(PqFailure.NoSeed)
         unlocked(passphrase) {
             guard { rpc.call("importpqseed", listOf(seedHex.trim()), walletName) }
-            // a pruned node cannot rescan old blocks: importpqseed has then already credited the coins from the UTXO set
-            try {
-                guard { rpc.call("rescanblockchain", emptyList<Any?>(), walletName) }
-            } catch (e: PqException) {
-                if (e.message?.contains("pruned", ignoreCase = true) != true) throw e
-            }
+            rescan()
         }
     }
 
@@ -73,7 +68,18 @@ class PqWallet(
             } catch (e: RpcException) {
                 if (e.message?.contains("already has a PQ seed") != true) throw PqException(map(e), e.message ?: "")
             }
+            rescan()
+        }
+    }
+
+    // a pruned node cannot rescan old blocks: importpqseed has then already credited the coins from the UTXO set
+    internal fun rescanAfterImport() = rescan()
+
+    private fun rescan() {
+        try {
             guard { rpc.call("rescanblockchain", emptyList<Any?>(), walletName) }
+        } catch (e: PqException) {
+            if (e.message?.contains("pruned", ignoreCase = true) != true) throw e
         }
     }
 
