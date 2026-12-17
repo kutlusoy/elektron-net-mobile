@@ -175,7 +175,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
         val pass = passphrase
         val req = request()
         val gross = if (max) pqAvailable else req.amountLep ?: return
-        failure = null; failureDetail = ""; pqFailure = null
+        failure = null; pqFailure = null
         step = Step.Working
         scope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -307,7 +307,7 @@ fun SendScreen(initialUri: String?, onClose: () -> Unit, onDone: (String?) -> Un
                         Text(stringResource(R.string.send_advanced_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (advanced && escrow == null && !watchOnly && !offlineOnly && !psbtOnly && pqAvailable > 0) {
+                if (advanced && escrow == null && !watchOnly && !psbtOnly && pqAvailable > 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(checked = fromPq, onCheckedChange = { fromPq = it; selectedCoins = emptyList(); max = false })
                         Column(modifier = Modifier.padding(start = 12.dp)) {
